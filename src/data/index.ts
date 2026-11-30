@@ -1,0 +1,23 @@
+import { PREREQUISITE_LESSONS } from './lessonsPrerequisite';
+import { REGULAR_LESSONS } from './lessonsRegular';
+import { FORMULAS } from './formulas';
+import { QUESTIONS } from './questions';
+import {
+  SUBJECTS,
+  DEFAULT_EXAM_STANDARD,
+  ROADMAP_PLANS,
+  DIAGNOSTIC_QUESTIONS,
+  LAUNCH_CHECKLIST_DEFAULT,
+} from './subjectsAndRoadmap';
+
+export const INITIAL_LESSONS = [...PREREQUISITE_LESSONS, ...REGULAR_LESSONS];
+
+export {
+  SUBJECTS,
+  DEFAULT_EXAM_STANDARD,
+  ROADMAP_PLANS,
+  DIAGNOSTIC_QUESTIONS,
+  LAUNCH_CHECKLIST_DEFAULT,
+  FORMULAS as INITIAL_FORMULAS,
+  QUESTIONS as INITIAL_QUESTIONS,
+};

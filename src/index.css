@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+:root {
+  /* Dominant Navy & Crisp Paper Neutral System (Technical Blueprint Atelier) */
+  --bg-canvas: #f5f7fb;
+  --bg-surface: #ffffff;
+  --bg-blueprint: #0b192c;
+  --bg-blueprint-elevated: #132743;
+  --bg-subtle: #edf2f8;
+
+  /* Typography Ink */
+  --ink-primary: #0f1d31;
+  --ink-secondary: #3e526d;
+  --ink-muted: #687d99;
+  --ink-on-dark: #f4f7fc;
+
+  /* Intentional Accents: High-Voltage Amber & Circuit Closed Emerald */
+  --accent-electric: #f59e0b;
+  --accent-electric-deep: #d97706;
+  --accent-electric-soft: #fef3c7;
+  --accent-pass: #0d9488;
+  --accent-pass-soft: #ccfbf1;
+  --accent-danger: #dc2626;
+  --accent-danger-soft: #fee2e2;
+  --accent-navy: #1d4ed8;
+
+  /* Borders & Precision Lines */
+  --line-subtle: #dde5f0;
+  --line-strong: #b9c8dc;
+  --shadow-card: 0 10px 28px -12px rgba(11, 25, 44, 0.12), 0 2px 6px -1px rgba(11, 25, 44, 0.05);
+}
+
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: 'IBM Plex Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+
+.font-display {
+  font-family: 'Paperlogy', 'Space Grotesk', 'IBM Plex Sans KR', sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Blueprint Precision Grid Background */
+.blueprint-grid {
+  background-color: var(--bg-blueprint);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(rgba(245, 158, 11, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 158, 11, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+}
+
+.paper-grid {
+  background-color: var(--bg-surface);
+  background-image:
+    linear-gradient(rgba(15, 29, 49, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 29, 49, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Live Current Flow Animation on SVG Wires */
+@keyframes electronFlow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.wire-flow-slow {
+  stroke-dasharray: 8 10;
+  animation: electronFlow 2.2s linear infinite;
+}
+
+.wire-flow-medium {
+  stroke-dasharray: 8 10;
+  animation: electronFlow 1.1s linear infinite;
+}
+
+.wire-flow-fast {
+  stroke-dasharray: 8 10;
+  animation: electronFlow 0.48s linear infinite;
+}
+
+/* 3D Flashcard Flip */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Entrance Motion */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: riseIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* KaTeX Sizing for Beginner Readability */
+.formula-display .katex {
+  font-size: 1.45rem;
+}
+
+@media (max-width: 640px) {
+  .formula-display .katex {
+    font-size: 1.2rem;
+  }
+}
