@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
   BookmarkItem,
   ErrorReport,
@@ -69,9 +71,47 @@ const createInitialState = (): PersistedState => ({
   checklist: LAUNCH_CHECKLIST_DEFAULT,
 });
 
+interface CloudSyncPayload {
+  nickname: string;
+  selectedPlanId: '4week' | '6week' | '8week';
+  dailyGoalMinutes: number;
+  todayStudiedMinutes: number;
+  lastLessonId: string;
+  progress: Record<string, UserProgress>;
+  attempts: QuestionAttempt[];
+  wrongAnswers: Record<string, WrongAnswer>;
+  bookmarks: BookmarkItem[];
+  masteredFormulaIds: string[];
+  examResults: ExamResult[];
+}
+
+const extractSyncPayload = (s: PersistedState): CloudSyncPayload => ({
+  nickname: s.nickname,
+  selectedPlanId: s.selectedPlanId,
+  dailyGoalMinutes: s.dailyGoalMinutes,
+  todayStudiedMinutes: s.todayStudiedMinutes,
+  lastLessonId: s.lastLessonId,
+  progress: s.progress,
+  attempts: s.attempts,
+  wrongAnswers: s.wrongAnswers,
+  bookmarks: s.bookmarks,
+  masteredFormulaIds: s.masteredFormulaIds,
+  examResults: s.examResults,
+});
+
 interface StudyContextValue extends PersistedState {
   publishedLessons: Lesson[];
   publishedQuestions: Question[];
+  isCloudEnabled: boolean;
+  authUserEmail: string | null;
+  syncStatus: 'local' | 'syncing' | 'synced' | 'error';
+  lastSyncedAt: string | null;
+  syncError: string | null;
+  signInWithEmail: (email: string, password: string) => Promise<{ error?: string; message?: string }>;
+  signUpWithEmail: (email: string, password: string) => Promise<{ error?: string; message?: string }>;
+  signInWithGoogle: () => Promise<{ error?: string }>;
+  signOut: () => Promise<void>;
+  syncNow: () => Promise<void>;
   setNickname: (name: string) => void;
   setSelectedPlanId: (planId: '4week' | '6week' | '8week') => void;
   addStudyMinutes: (mins: number) => void;
@@ -123,6 +163,14 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return createInitialState();
   });
 
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [syncStatus, setSyncStatus] = useState<'local' | 'syncing' | 'synced' | 'error'>('local');
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const isHydratingFromCloud = useRef(false);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -130,6 +178,142 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // ignore quota errors
     }
   }, [state]);
+
+  const pushStateToCloud = useCallback(async (userId: string, payload: CloudSyncPayload) => {
+    if (!supabase) return;
+    setSyncStatus('syncing');
+    setSyncError(null);
+    const now = new Date().toISOString();
+    const { error } = await supabase.from('user_study_states').upsert(
+      {
+        user_id: userId,
+        state_json: payload,
+        updated_at: now,
+      },
+      { onConflict: 'user_id' }
+    );
+    if (error) {
+      setSyncStatus('error');
+      setSyncError(error.message);
+    } else {
+      setSyncStatus('synced');
+      setLastSyncedAt(now);
+    }
+  }, []);
+
+  const hydrateFromCloud = useCallback(
+    async (user: User) => {
+      if (!supabase) return;
+      setSyncStatus('syncing');
+      setSyncError(null);
+      const { data, error } = await supabase
+        .from('user_study_states')
+        .select('state_json, updated_at')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (error) {
+        setSyncStatus('error');
+        setSyncError(error.message);
+        return;
+      }
+
+      if (data && data.state_json && Object.keys(data.state_json).length > 0) {
+        isHydratingFromCloud.current = true;
+        const cloud = data.state_json as Partial<CloudSyncPayload>;
+        setState((prev) => ({
+          ...prev,
+          ...cloud,
+        }));
+        setLastSyncedAt(data.updated_at ?? new Date().toISOString());
+        setSyncStatus('synced');
+        setTimeout(() => {
+          isHydratingFromCloud.current = false;
+        }, 300);
+      } else {
+        // 클라우드에 첫 저장: 현재 로컬 학습 상태를 초기 업로드
+        await pushStateToCloud(user.id, extractSyncPayload(stateRef.current));
+      }
+    },
+    [pushStateToCloud]
+  );
+
+  // Supabase 세션 감시
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      const user = data.session?.user ?? null;
+      setAuthUser(user);
+      if (user) {
+        void hydrateFromCloud(user);
+      }
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user ?? null;
+      setAuthUser(user);
+      if (user) {
+        void hydrateFromCloud(user);
+      } else {
+        setSyncStatus('local');
+        setLastSyncedAt(null);
+        setSyncError(null);
+      }
+    });
+
+    return () => {
+      listener.subscription.unsubscribe();
+    };
+  }, [hydrateFromCloud]);
+
+  // 로그인 상태에서 학습 진도 변경 시 1.2초 디바운스 자동 클라우드 저장
+  const syncSignature = useMemo(() => JSON.stringify(extractSyncPayload(state)), [state]);
+  useEffect(() => {
+    if (!supabase || !authUser || isHydratingFromCloud.current) return;
+    const timer = setTimeout(() => {
+      void pushStateToCloud(authUser.id, extractSyncPayload(stateRef.current));
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [syncSignature, authUser, pushStateToCloud]);
+
+  const signInWithEmail = async (email: string, password: string) => {
+    if (!supabase) return { error: 'Supabase가 아직 설정되지 않았습니다.' };
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { error: error.message };
+    return { message: '로그인 완료! 클라우드 학습 기록을 불러옵니다.' };
+  };
+
+  const signUpWithEmail = async (email: string, password: string) => {
+    if (!supabase) return { error: 'Supabase가 아직 설정되지 않았습니다.' };
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) return { error: error.message };
+    if (data.session) {
+      return { message: '회원가입 및 자동 로그인이 완료되었습니다!' };
+    }
+    return { message: '가입 확인 이메일을 보냈습니다. 메일 인증 후 로그인해 주세요.' };
+  };
+
+  const signInWithGoogle = async () => {
+    if (!supabase) return { error: 'Supabase가 아직 설정되지 않았습니다.' };
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + window.location.pathname,
+      },
+    });
+    if (error) return { error: error.message };
+    return {};
+  };
+
+  const signOut = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+  };
+
+  const syncNow = async () => {
+    if (!authUser) return;
+    await pushStateToCloud(authUser.id, extractSyncPayload(stateRef.current));
+  };
 
   const publishedLessons = useMemo(
     () => state.lessons.filter((l) => l.isPublished),
@@ -547,6 +731,16 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ...state,
         publishedLessons,
         publishedQuestions,
+        isCloudEnabled: isSupabaseConfigured,
+        authUserEmail: authUser?.email ?? null,
+        syncStatus,
+        lastSyncedAt,
+        syncError,
+        signInWithEmail,
+        signUpWithEmail,
+        signInWithGoogle,
+        signOut,
+        syncNow,
         setNickname,
         setSelectedPlanId,
         addStudyMinutes,

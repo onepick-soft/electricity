@@ -11,6 +11,7 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'math-katex': ['katex'],
+          'supabase-vendor': ['@supabase/supabase-js'],
         },
       },
     },
