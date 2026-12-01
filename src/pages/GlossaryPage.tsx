@@ -1,19 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft,
   BookA,
   Lightbulb,
   Search,
   Sparkles,
 } from 'lucide-react';
 import { CHOSEONG_ORDER, ChoseongGroup, GLOSSARY_TERMS } from '../data/glossary';
+import { useScrollHide } from '../hooks/useScrollDirection';
 
 // 노베이스 전용 전기 전문용어 한눈에 보기 사전 (/glossary) — ㄱ ㄴ ㄷ 초성 스크롤 지원
 export const GlossaryPage: React.FC = () => {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const highlightTermId = searchParams.get('term');
+  const hideOnScroll = useScrollHide(80);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'전체' | '기초' | '전기이론' | '전기기기' | '전기설비'>('전체');
@@ -64,18 +64,6 @@ export const GlossaryPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* 상단 고정 이전 페이지 돌아가기 버튼 */}
-      <div className="sticky top-[72px] z-30 flex items-center">
-        <button
-          type="button"
-          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/dashboard'))}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0b192c]/95 hover:bg-slate-800 backdrop-blur-md border border-amber-400/50 text-amber-300 font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4 text-amber-400" />
-          <span>이전 페이지로 돌아가기</span>
-        </button>
-      </div>
-
       {/* 헤더 배너 */}
       <section className="rounded-3xl blueprint-grid text-white p-6 sm:p-8 border border-slate-800 space-y-3">
         <span className="inline-flex items-center gap-1.5 text-xs font-mono-tech font-bold px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-400/35">
@@ -91,8 +79,12 @@ export const GlossaryPage: React.FC = () => {
         </p>
       </section>
 
-      {/* 검색창 + 과목 필터 + ㄱ ㄴ ㄷ 초성 스크롤 인덱스 바 (Sticky) */}
-      <div className="sticky top-[124px] z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+      {/* 검색창 + 과목 필터 + ㄱ ㄴ ㄷ 초성 스크롤 인덱스 바 (아래 스크롤 시 자동 숨김) */}
+      <div
+        className={`sticky top-[72px] z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 transition-all duration-300 ${
+          hideOnScroll ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        }`}
+      >
         <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />

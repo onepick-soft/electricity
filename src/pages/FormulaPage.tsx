@@ -16,11 +16,13 @@ import { SUBJECTS } from '../data';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula } from '../components/MathFormula';
 import { StepSolverCard } from '../components/StepSolverCard';
+import { useScrollHide } from '../hooks/useScrollDirection';
 
 export const FormulaPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const hideOnScroll = useScrollHide(80);
   const fromLabel = (location.state as { fromLabel?: string } | null)?.fromLabel;
 
   const {
@@ -82,8 +84,12 @@ export const FormulaPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* 상단 고정(sticky) 이전 페이지 돌아가기 바 */}
-      <div className="sticky top-[72px] z-30 flex items-center">
+      {/* 상단 고정(sticky) 이전 페이지 돌아가기 바 (아래 스크롤 시 자동 숨김) */}
+      <div
+        className={`sticky top-[72px] z-30 flex items-center transition-all duration-300 ${
+          hideOnScroll ? '-translate-y-24 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        }`}
+      >
         <button
           type="button"
           onClick={() => {

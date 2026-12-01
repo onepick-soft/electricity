@@ -18,6 +18,7 @@ import {
 import { BASIC_FORMULA_GUIDES, BasicFormulaGuide } from '../data/basicFormulas';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula } from '../components/MathFormula';
+import { useScrollHide } from '../hooks/useScrollDirection';
 
 // 인터랙티브 '손가락으로 가리는 마법의 삼각형' 컴포넌트
 const MagicTriangle: React.FC<{
@@ -142,6 +143,7 @@ const MagicTriangle: React.FC<{
 
 export const BasicFormulasPage: React.FC = () => {
   const navigate = useNavigate();
+  const hideOnScroll = useScrollHide(80);
   const {
     masteredFormulaIds,
     toggleFormulaMastered,
@@ -162,7 +164,11 @@ export const BasicFormulasPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="sticky top-[72px] z-30 flex items-center">
+      <div
+        className={`sticky top-[72px] z-30 flex items-center transition-all duration-300 ${
+          hideOnScroll ? '-translate-y-24 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        }`}
+      >
         <button
           type="button"
           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/dashboard'))}

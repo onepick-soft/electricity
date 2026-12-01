@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useStudy } from '../context/StudyContext';
 import { CloudSyncModal } from './CloudSyncModal';
+import { useScrollHide } from '../hooks/useScrollDirection';
 
 interface NavGroup {
   groupLabel: string;
@@ -42,6 +43,7 @@ interface NavGroup {
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const hideOnScroll = useScrollHide(80);
   const location = useLocation();
   const navigate = useNavigate();
   const {
@@ -152,8 +154,12 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
       </div>
 
-      {/* 메인 헤더 */}
-      <header className="sticky top-0 z-40 bg-[#0b192c]/95 backdrop-blur-md text-white border-b border-slate-800 shadow-sm">
+      {/* 메인 헤더 (아래로 스크롤 시 자동 숨김, 위로 스크롤 시 재표시) */}
+      <header
+        className={`sticky top-0 z-40 bg-[#0b192c]/95 backdrop-blur-md text-white border-b border-slate-800 shadow-sm transition-all duration-300 ${
+          hideOnScroll ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
