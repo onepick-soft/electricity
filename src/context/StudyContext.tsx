@@ -285,7 +285,13 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const signUpWithEmail = async (email: string, password: string) => {
     if (!supabase) return { error: 'Supabase가 아직 설정되지 않았습니다.' };
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin + window.location.pathname,
+      },
+    });
     if (error) return { error: error.message };
     if (data.session) {
       return { message: '회원가입 및 자동 로그인이 완료되었습니다!' };
@@ -301,7 +307,15 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         redirectTo: window.location.origin + window.location.pathname,
       },
     });
-    if (error) return { error: error.message };
+    if (error) {
+      if (error.message.toLowerCase().includes('provider is not enabled')) {
+        return {
+          error:
+            'Supabase 대시보드(Authentication → Providers → Google)에서 Google 로그인을 활성화해야 사용할 수 있습니다. 현재는 이메일 로그인을 이용해 주세요.',
+        };
+      }
+      return { error: error.message };
+    }
     return {};
   };
 
