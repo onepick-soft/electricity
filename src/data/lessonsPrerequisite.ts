@@ -361,6 +361,11 @@ export const PREREQUISITE_LESSONS: Lesson[] = [
         unitsAndSymbols: '※ 주의: P는 저항(R)이 아니라 소비전력(Power, 단위 와트 W)입니다! 옴의 법칙(V=IR)과 마찬가지로 3글자 곱셈 구조라 똑같은 삼각형 규칙으로 변형합니다.',
         condition: '소비전력(P)·전압(V)·전류(I) 중 2개를 알고 나머지 1개를 구할 때',
         commonMistake: '알파벳이 비슷해 보여도 저항은 R(Resistance), 전력은 P(Power)로 완전히 다른 기호입니다!',
+        triangle: {
+          top: { symbol: 'P', label: '전력', unit: 'W (와트)' },
+          bottomLeft: { symbol: 'V', label: '전압', unit: 'V (볼트)' },
+          bottomRight: { symbol: 'I', label: '전류', unit: 'A (암페어)' },
+        },
       },
     ],
     guidedExample: {
@@ -838,6 +843,11 @@ export const PREREQUISITE_LESSONS: Lesson[] = [
         unitsAndSymbols: '1줄[J]의 전기 에너지는 약 0.24칼로리[cal]의 열로 바뀝니다 (1cal ≈ 4.2J).',
         condition: '전압과 전류를 알면 VI, 전류와 저항을 알면 I²R, 전압과 저항을 알면 V²/R 사용!',
         commonMistake: '가정용 정격(예: 200V-1,000W 전열기)에서 그 기기의 고유 저항 R을 구할 때는 반드시 R = V² / P 로 먼저 구해야 합니다!',
+        triangle: {
+          top: { symbol: 'P', label: '전력', unit: 'W (와트)' },
+          bottomLeft: { symbol: 'V', label: '전압', unit: 'V (볼트)' },
+          bottomRight: { symbol: 'I', label: '전류', unit: 'A (암페어)' },
+        },
       },
     ],
     guidedExample: {

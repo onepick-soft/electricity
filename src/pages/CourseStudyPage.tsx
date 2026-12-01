@@ -20,6 +20,7 @@ import { SUBJECTS } from '../data';
 import { useStudy } from '../context/StudyContext';
 import { ElectricVisualizer } from '../components/ElectricVisualizers';
 import { MathFormula } from '../components/MathFormula';
+import { MagicTriangleSvg } from '../components/MagicTriangleSvg';
 import { StepSolverCard } from '../components/StepSolverCard';
 import { TermText } from '../components/TermText';
 
@@ -299,6 +300,13 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
                   <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
                     <MathFormula latex={fn.latex} />
                   </div>
+                )}
+
+                {fn.triangle && (
+                  <MagicTriangleSvg
+                    triangle={fn.triangle}
+                    title={`도형으로 1초 암기 · ${fn.title}`}
+                  />
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">

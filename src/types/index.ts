@@ -78,6 +78,11 @@ export interface Lesson {
     unitsAndSymbols: string;
     condition: string;
     commonMistake: string;
+    triangle?: {
+      top: { symbol: string; label: string; unit: string };
+      bottomLeft: { symbol: string; label: string; unit: string };
+      bottomRight: { symbol: string; label: string; unit: string };
+    };
   }[];
   // 6. 따라 하기 예제 (6단계 풀이 과정)
   guidedExample: StepCalculation;
