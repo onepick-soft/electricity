@@ -3,7 +3,10 @@ import {
   Bell,
   BellOff,
   Coffee,
+  Eye,
+  EyeOff,
   Flame,
+  GripHorizontal,
   Pause,
   Play,
   RotateCcw,
@@ -24,24 +27,28 @@ const MODE_CONFIG: Record<
   long15: { label: '15분 긴 휴식', shortLabel: '15분 휴식', minutes: 15, isFocus: false, color: '#0284c7' },
 };
 
+const POS_STORAGE_KEY = 'pomo_timer_pos_v1';
+
 // 브라우저 내장 Web Audio API로 부드러운 종료 차임벨 재생
 function playGentleChime() {
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
-    const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 - E5 - G5 - C6
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.16);
-      gain.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.55);
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.55);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.16);
-      osc.stop(ctx.currentTime + i * 0.16 + 0.6);
+      osc.start(ctx.currentTime + i * 0.15);
+      osc.stop(ctx.currentTime + i * 0.15 + 0.6);
     });
   } catch {
     // ignore audio autoplay restrictions
@@ -51,12 +58,35 @@ function playGentleChime() {
 export const PomodoroTimer: React.FC = () => {
   const { addStudyMinutes } = useStudy();
   const [expanded, setExpanded] = useState(false);
+  const [stealthAlarmOnly, setStealthAlarmOnly] = useState(false); // 시간 다 됐을 때만 알람 받기 모드
+  const [opacityLevel, setOpacityLevel] = useState<100 | 65 | 35>(100); // 투명도 3단계
   const [mode, setMode] = useState<PomoMode>('focus25');
   const [remainingSec, setRemainingSec] = useState(25 * 60);
   const [running, setRunning] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [completedSessions, setCompletedSessions] = useState(0);
   const [finishedBanner, setFinishedBanner] = useState<string | null>(null);
+
+  // 드래그 위치 상태 (화면 좌상단 기준 px, null이면 기본 우측 하단)
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(() => {
+    try {
+      const saved = localStorage.getItem(POS_STORAGE_KEY);
+      if (saved) return JSON.parse(saved) as { x: number; y: number };
+    } catch {
+      // ignore
+    }
+    return null;
+  });
+
+  const dragRef = useRef<{
+    dragging: boolean;
+    moved: boolean;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  }>({ dragging: false, moved: false, startX: 0, startY: 0, origX: 0, origY: 0 });
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const cfg = MODE_CONFIG[mode];
   const totalSec = cfg.minutes * 60;
@@ -65,6 +95,72 @@ export const PomodoroTimer: React.FC = () => {
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
 
+  // 드래그 시작 핸들러 (마우스 + 터치 통합 Pointer Events)
+  const handlePointerDown = (e: React.PointerEvent) => {
+    // 버튼 클릭 시에는 드래그 시작 안 함 (단, 접힌 알약 버튼 자체는 드래그/클릭 겸용)
+    const target = e.target as HTMLElement;
+    if (expanded && target.closest('button') && !target.closest('[data-drag-handle="true"]')) {
+      return;
+    }
+
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+
+    dragRef.current = {
+      dragging: true,
+      moved: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: rect.left,
+      origY: rect.top,
+    };
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!dragRef.current.dragging) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      dragRef.current.moved = true;
+    }
+    if (!dragRef.current.moved) return;
+
+    const rect = containerRef.current?.getBoundingClientRect();
+    const w = rect?.width ?? 140;
+    const h = rect?.height ?? 48;
+    const nextX = Math.max(8, Math.min(window.innerWidth - w - 8, dragRef.current.origX + dx));
+    const nextY = Math.max(8, Math.min(window.innerHeight - h - 8, dragRef.current.origY + dy));
+    setPos({ x: nextX, y: nextY });
+  };
+
+  const handlePointerUp = () => {
+    if (dragRef.current.dragging && dragRef.current.moved && pos) {
+      try {
+        localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(pos));
+      } catch {
+        // ignore
+      }
+    }
+    dragRef.current.dragging = false;
+  };
+
+  // 브라우저 리사이즈 시 화면 밖으로 나가지 않도록 보정
+  useEffect(() => {
+    const onResize = () => {
+      setPos((prev) => {
+        if (!prev) return null;
+        return {
+          x: Math.max(8, Math.min(window.innerWidth - 140, prev.x)),
+          y: Math.max(8, Math.min(window.innerHeight - 60, prev.y)),
+        };
+      });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // 타이머 카운트다운
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => {
@@ -79,21 +175,56 @@ export const PomodoroTimer: React.FC = () => {
     return () => window.clearInterval(id);
   }, [running]);
 
-  // 0초 도달 시 완료 처리 (집중 세션이면 오늘의 학습 시간에 자동 적립!)
+  // 브라우저 탭 제목에도 남은 시간 표시 (숨김 모드에서도 다른 탭 볼 때 확인 가능)
+  const mins = Math.floor(remainingSec / 60);
+  const secs = remainingSec % 60;
+  const timeDisplay = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+  useEffect(() => {
+    const defaultTitle = '전기기능사 합격 연구소 | 완전 노베이스 필기 합격 플랫폼';
+    if (running) {
+      document.title = `🍅 ${timeDisplay} · ${cfg.shortLabel} | 전기기능사 합격 연구소`;
+    } else {
+      document.title = defaultTitle;
+    }
+    return () => {
+      document.title = defaultTitle;
+    };
+  }, [running, timeDisplay, cfg.shortLabel]);
+
+  // 0초 도달 시 완료 알림 (차임벨 + 브라우저 데스크톱 알림 + 자동 펼쳐짐!)
   useEffect(() => {
     if (remainingSec === 0 && running) {
       setRunning(false);
+      setStealthAlarmOnly(false);
+      setExpanded(true);
       if (soundRef.current) playGentleChime();
+
+      const msg = cfg.isFocus
+        ? `🎉 ${cfg.minutes}분 집중 완료! 오늘 학습 시간에 +${cfg.minutes}분이 자동 기록되었습니다. 잠시 휴식하세요!`
+        : '☕ 휴식 완료! 다시 25분 집중 공부 시작해 볼까요?';
+
       if (cfg.isFocus) {
         addStudyMinutes(cfg.minutes);
         setCompletedSessions((c) => c + 1);
-        setFinishedBanner(`🎉 ${cfg.minutes}분 집중 완료! 오늘 학습 시간에 +${cfg.minutes}분이 자동 기록되었습니다. 5분 휴식하세요!`);
-      } else {
-        setFinishedBanner('☕ 휴식 완료! 다시 25분 집중 공부 시작해 볼까요?');
       }
-      setExpanded(true);
+      setFinishedBanner(msg);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('🍅 전기기능사 합격 연구소 뽀모도로 알람', { body: msg });
+        } catch {
+          // ignore
+        }
+      }
     }
   }, [remainingSec, running, cfg, addStudyMinutes]);
+
+  const requestDesktopAlarm = () => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      void Notification.requestPermission();
+    }
+  };
 
   const switchMode = (nextMode: PomoMode) => {
     setRunning(false);
@@ -108,23 +239,58 @@ export const PomodoroTimer: React.FC = () => {
     setFinishedBanner(null);
   };
 
-  const mins = Math.floor(remainingSec / 60);
-  const secs = remainingSec % 60;
-  const timeDisplay = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  const cycleOpacity = () => {
+    setOpacityLevel((prev) => (prev === 100 ? 65 : prev === 65 ? 35 : 100));
+  };
 
-  // SVG 원형 링 계산
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - progressRatio);
 
+  const opacityStyle =
+    opacityLevel === 100 ? 'opacity-100' : opacityLevel === 65 ? 'opacity-65 hover:opacity-100' : 'opacity-35 hover:opacity-100';
+
+  const positionStyle: React.CSSProperties = pos
+    ? { left: pos.x, top: pos.y }
+    : { right: 16, bottom: 16 };
+
   return (
-    <div className="fixed bottom-4 right-4 z-40">
-      {!expanded ? (
+    <div
+      ref={containerRef}
+      style={positionStyle}
+      className={`fixed z-40 touch-none select-none transition-opacity duration-200 ${opacityStyle}`}
+    >
+      {/* 1. 알람만 받기 초미니 숨김 모드 */}
+      {stealthAlarmOnly && !expanded ? (
         <button
           type="button"
-          onClick={() => setExpanded(true)}
-          title="뽀모도로 집중 타이머 열기"
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-full shadow-xl border-2 font-mono-tech font-bold text-xs sm:text-sm transition hover:scale-105 cursor-pointer ${
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onClick={() => {
+            if (dragRef.current.moved) return;
+            setStealthAlarmOnly(false);
+            setExpanded(true);
+          }}
+          title="알람 대기 중 (드래그 이동 / 클릭해서 열기)"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#0b192c]/60 hover:bg-[#0b192c] text-amber-300 border border-amber-400/40 shadow-md text-[11px] font-mono-tech font-bold cursor-grab active:cursor-grabbing"
+        >
+          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+          <span>알람 대기</span>
+        </button>
+      ) : !expanded ? (
+        /* 2. 접힌 알약 상태 (드래그 이동 + 클릭 펼침) */
+        <button
+          type="button"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onClick={() => {
+            if (dragRef.current.moved) return;
+            setExpanded(true);
+          }}
+          title="드래그해서 위치 이동 / 클릭해서 뽀모도로 열기"
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-full shadow-xl border-2 font-mono-tech font-bold text-xs sm:text-sm transition cursor-grab active:cursor-grabbing ${
             running
               ? 'bg-[#0b192c] text-amber-300 border-amber-400'
               : 'bg-[#0b192c]/95 text-white border-slate-700 hover:border-amber-400'
@@ -132,31 +298,51 @@ export const PomodoroTimer: React.FC = () => {
         >
           <span className="text-base leading-none">🍅</span>
           <span>{running ? timeDisplay : '뽀모도로'}</span>
-          {running && (
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-          )}
+          {running && <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />}
         </button>
       ) : (
-        <div className="w-[310px] sm:w-[330px] rounded-3xl bg-[#0b192c] text-white border border-slate-700 shadow-2xl overflow-hidden animate-rise">
-          {/* 헤더 */}
-          <div className="px-4 py-3 bg-black/30 border-b border-white/10 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Timer className="w-4 h-4 text-amber-400" />
-              <span className="font-display font-bold text-sm">🍅 뽀모도로 집중 타이머</span>
-            </div>
+        /* 3. 펼쳐진 타이머 카드 (상단 바 드래그 이동 지원) */
+        <div className="w-[310px] sm:w-[330px] rounded-3xl bg-[#0b192c]/95 backdrop-blur-md text-white border border-slate-700 shadow-2xl overflow-hidden animate-rise">
+          {/* 드래그 가능한 상단 핸들 바 */}
+          <div
+            data-drag-handle="true"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            className="px-4 py-3 bg-black/35 border-b border-white/10 flex items-center justify-between cursor-grab active:cursor-grabbing"
+            title="여기를 잡고 화면 어디든 드래그하세요"
+          >
             <div className="flex items-center gap-1.5">
+              <GripHorizontal className="w-4 h-4 text-slate-400" />
+              <Timer className="w-4 h-4 text-amber-400" />
+              <span className="font-display font-bold text-sm">🍅 뽀모도로</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={cycleOpacity}
+                title={`투명도 조절 (현재 ${opacityLevel}%)`}
+                className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-mono-tech font-bold text-amber-300 flex items-center gap-1 cursor-pointer"
+              >
+                {opacityLevel < 100 ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                <span>{opacityLevel}%</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setSoundOn((s) => !s)}
-                title={soundOn ? '알림음 끄기' : '알림음 켜기'}
+                title={soundOn ? '종료 알람음 끄기' : '종료 알람음 켜기'}
                 className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer"
               >
-                {soundOn ? <Bell className="w-3.5 h-3.5 text-amber-300" /> : <BellOff className="w-3.5 h-3.5 text-slate-400" />}
+                {soundOn ? (
+                  <Bell className="w-3.5 h-3.5 text-amber-300" />
+                ) : (
+                  <BellOff className="w-3.5 h-3.5 text-slate-400" />
+                )}
               </button>
               <button
                 type="button"
                 onClick={() => setExpanded(false)}
-                title="최소화"
+                title="작게 접기"
                 className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -164,7 +350,7 @@ export const PomodoroTimer: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 space-y-4">
+          <div className="p-4 space-y-3.5">
             {/* 모드 선택 버튼 4개 */}
             <div className="grid grid-cols-4 gap-1.5 text-[11px]">
               {(Object.keys(MODE_CONFIG) as PomoMode[]).map((k) => (
@@ -184,8 +370,8 @@ export const PomodoroTimer: React.FC = () => {
             </div>
 
             {/* 원형 타이머 디스플레이 */}
-            <div className="flex flex-col items-center py-1">
-              <div className="relative w-36 h-36 flex items-center justify-center">
+            <div className="flex flex-col items-center py-0.5">
+              <div className="relative w-32 h-32 flex items-center justify-center">
                 <svg className="w-full h-full -rotate-90" viewBox="0 0 128 128">
                   <circle
                     cx="64"
@@ -209,15 +395,15 @@ export const PomodoroTimer: React.FC = () => {
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1">
+                  <span className="text-[10px] font-bold text-slate-300 flex items-center gap-1">
                     {cfg.isFocus ? (
-                      <Flame className="w-3.5 h-3.5 text-amber-400" />
+                      <Flame className="w-3 h-3 text-amber-400" />
                     ) : (
-                      <Coffee className="w-3.5 h-3.5 text-teal-400" />
+                      <Coffee className="w-3 h-3 text-teal-400" />
                     )}
-                    {cfg.label}
+                    {cfg.shortLabel}
                   </span>
-                  <span className="font-mono-tech text-3xl font-bold text-white tracking-tight mt-0.5">
+                  <span className="font-mono-tech text-2xl sm:text-3xl font-bold text-white tracking-tight mt-0.5">
                     {timeDisplay}
                   </span>
                 </div>
@@ -230,12 +416,13 @@ export const PomodoroTimer: React.FC = () => {
               </div>
             )}
 
-            {/* 컨트롤 버튼 */}
+            {/* 시작/일시정지/초기화 */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
                   setFinishedBanner(null);
+                  if (!running) requestDesktopAlarm();
                   setRunning((r) => !r);
                 }}
                 className={`flex-1 py-2.5 rounded-xl font-display font-bold text-sm flex items-center justify-center gap-1.5 transition cursor-pointer ${
@@ -265,10 +452,26 @@ export const PomodoroTimer: React.FC = () => {
               </button>
             </div>
 
-            {/* 하단 완료 세션 안내 */}
+            {/* 방해 없이 끝날 때만 알람 받기 버튼 */}
+            <button
+              type="button"
+              onClick={() => {
+                requestDesktopAlarm();
+                if (!running) setRunning(true);
+                setStealthAlarmOnly(true);
+                setExpanded(false);
+              }}
+              className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-teal-300 flex items-center justify-center gap-1.5 transition cursor-pointer"
+            >
+              <Bell className="w-3.5 h-3.5" />
+              <span>창 숨기고 시간 끝날 때만 알람 받기</span>
+            </button>
+
             <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
-              <span>오늘 집중 완료: <strong className="text-amber-300">{completedSessions}세션 🍅</strong></span>
-              <span>완료 시 학습시간 자동 적립</span>
+              <span>
+                완료: <strong className="text-amber-300">{completedSessions}세션 🍅</strong>
+              </span>
+              <span>상단 잡고 드래그 이동</span>
             </div>
           </div>
         </div>
