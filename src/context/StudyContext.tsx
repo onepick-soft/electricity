@@ -149,12 +149,38 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<PersistedState>;
+        // 코드에 업데이트된 최신 강의·공식·문제 본문을 항상 반영하되, 관리자의 공개여부 및 커스텀 등록 문항은 유지
+        const savedLessonPub = new Map(
+          (parsed.lessons ?? []).map((l) => [l.id, l.isPublished])
+        );
+        const mergedLessons = INITIAL_LESSONS.map((l) => ({
+          ...l,
+          isPublished: savedLessonPub.has(l.id) ? savedLessonPub.get(l.id)! : l.isPublished,
+        }));
+
+        const customFormulas = (parsed.formulas ?? []).filter((f) => f.id.startsWith('f-custom-'));
+        const mergedFormulas = [...customFormulas, ...INITIAL_FORMULAS];
+
+        const savedQPub = new Map(
+          (parsed.questions ?? []).map((q) => [q.id, q.isPublished])
+        );
+        const customQuestions = (parsed.questions ?? []).filter((q) =>
+          q.id.startsWith('q-custom-')
+        );
+        const mergedQuestions = [
+          ...customQuestions,
+          ...INITIAL_QUESTIONS.map((q) => ({
+            ...q,
+            isPublished: savedQPub.has(q.id) ? savedQPub.get(q.id)! : q.isPublished,
+          })),
+        ];
+
         return {
           ...createInitialState(),
           ...parsed,
-          lessons: parsed.lessons?.length ? parsed.lessons : INITIAL_LESSONS,
-          formulas: parsed.formulas?.length ? parsed.formulas : INITIAL_FORMULAS,
-          questions: parsed.questions?.length ? parsed.questions : INITIAL_QUESTIONS,
+          lessons: mergedLessons,
+          formulas: mergedFormulas,
+          questions: mergedQuestions,
         };
       }
     } catch {
