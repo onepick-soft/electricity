@@ -218,6 +218,34 @@ export const RightTriangleVisualizer: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* 시험 필수 특수각 5줄 거울 암기표 (0° ~ 90°) */}
+      <div className="pt-4 border-t border-white/10 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-mono-tech font-bold text-amber-300">
+            📌 각도로 나올 때! 시험장 필수 5줄 거울 암기표 (sin은 커지고 ↗, cos은 거꾸로 작아짐 ↘)
+          </span>
+        </div>
+        <div className="grid grid-cols-5 gap-2 text-center font-mono-tech text-xs">
+          {[
+            { deg: '0°', sin: '0', cos: '1', note: '평행 힘=0' },
+            { deg: '30°', sin: '0.5', cos: '0.866', note: 'sin30°=0.5' },
+            { deg: '45°', sin: '0.707', cos: '0.707', note: '둘이 같음' },
+            { deg: '60°', sin: '0.866', cos: '0.5', note: 'cos60°=0.5' },
+            { deg: '90°', sin: '1', cos: '0', note: '직각 최대!' },
+          ].map((row) => (
+            <div
+              key={row.deg}
+              className="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-1"
+            >
+              <div className="font-bold text-amber-300 text-sm">{row.deg}</div>
+              <div className="text-rose-300">sin {row.sin}</div>
+              <div className="text-teal-300">cos {row.cos}</div>
+              <div className="text-[10px] text-slate-400 font-sans hidden sm:block">{row.note}</div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

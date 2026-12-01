@@ -460,12 +460,12 @@ export const PREREQUISITE_LESSONS: Lesson[] = [
     ],
     formulaNotes: [
       {
-        title: '시험장 1초 암기 짝꿍표',
-        latex: '\\cos\\theta = 0.8 \\iff \\sin\\theta = 0.6 \\quad / \\quad \\cos\\theta = 0.6 \\iff \\sin\\theta = 0.8',
-        plainFormula: '0.8의 짝꿍은 무조건 0.6! (3 : 4 : 5 삼각형)',
-        unitsAndSymbols: '역률은 비율이므로 단위가 없거나 백분율(%)로 80%처럼 표시합니다.',
-        condition: '교류회로 유효전력(VI cosθ) 및 무효전력(VI sinθ) 문제',
-        commonMistake: '삼각함수 표를 다 외울 필요가 전혀 없습니다! 전기기능사에서는 0.8↔0.6 세트와 30°·60° 특수각 정도만 알면 됩니다.',
+        title: '코사인(cos) · 사인(sin) 값 구하는 3가지 방법 총정리',
+        latex: '\\cos\\theta = \\frac{R}{Z}, \\quad \\sin\\theta = \\frac{X}{Z} \\quad / \\quad \\sin\\theta = \\sqrt{1 - \\cos^2\\theta}',
+        plainFormula: '① 나누기(R÷Z, X÷Z)  |  ② 1에서 제곱 빼고 루트  |  ③ 0.8↔0.6 짝꿍 & 5줄 특수각표',
+        unitsAndSymbols: '① R=6, X=8이면 Z=10 → cosθ=6÷10=0.6, sinθ=8÷10=0.8 | ② cosθ=0.8이면 √(1-0.64)=√0.36=0.6 | ③ 특수각: sin30°=0.5, cos60°=0.5, sin90°=1, sin0°=0!',
+        condition: '교류회로 유효전력(VI cosθ), 무효전력(VI sinθ), 전자력(BIl sinθ) 계산 문제',
+        commonMistake: '어려운 삼각함수 표를 다 외울 필요가 전혀 없습니다! 0.8↔0.6 짝꿍과 5줄 특수각(0°, 30°, 45°, 60°, 90°)만 알면 전기기능사 100% 해결됩니다.',
       },
     ],
     guidedExample: {
