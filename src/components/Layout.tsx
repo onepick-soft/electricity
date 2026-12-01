@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { useStudy } from '../context/StudyContext';
 import { CloudSyncModal } from './CloudSyncModal';
+import { PomodoroTimer } from './PomodoroTimer';
 import { useScrollHide } from '../hooks/useScrollDirection';
 
 interface NavGroup {
@@ -413,6 +414,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
       </footer>
       <CloudSyncModal open={syncModalOpen} onClose={() => setSyncModalOpen(false)} />
+      <PomodoroTimer />
     </div>
   );
 };
