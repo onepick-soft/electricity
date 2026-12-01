@@ -7,6 +7,7 @@ import {
   Calculator,
   CheckCircle2,
   ExternalLink,
+  FileSpreadsheet,
   Layers,
   RotateCw,
   Search,
@@ -16,6 +17,7 @@ import { SUBJECTS } from '../data';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula } from '../components/MathFormula';
 import { StepSolverCard } from '../components/StepSolverCard';
+import { FormulaCheatSheet } from '../components/FormulaCheatSheet';
 import { useScrollHide } from '../hooks/useScrollDirection';
 
 // 선행 기초 수학·전기 기초 등 모든 단원 ID와 관련 공식 ID 1:1 매핑
@@ -65,12 +67,14 @@ export const FormulaPage: React.FC = () => {
       ? 'flashcard'
       : searchParams.get('mode') === 'workbench'
         ? 'workbench'
-        : 'dictionary';
-  const [viewMode, setViewMode] = useState<'dictionary' | 'flashcard' | 'workbench'>(initialMode);
+        : searchParams.get('mode') === 'cheatsheet'
+          ? 'cheatsheet'
+          : 'dictionary';
+  const [viewMode, setViewMode] = useState<'dictionary' | 'flashcard' | 'workbench' | 'cheatsheet'>(initialMode);
 
   useEffect(() => {
     const m = searchParams.get('mode');
-    if (m === 'flashcard' || m === 'workbench' || m === 'dictionary') {
+    if (m === 'flashcard' || m === 'workbench' || m === 'dictionary' || m === 'cheatsheet') {
       setViewMode(m);
     }
   }, [searchParams]);
@@ -182,6 +186,18 @@ export const FormulaPage: React.FC = () => {
         <div className="flex flex-wrap gap-2 pt-1">
           <button
             type="button"
+            onClick={() => setViewMode('cheatsheet')}
+            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer ${
+              viewMode === 'cheatsheet'
+                ? 'bg-amber-500 text-slate-950'
+                : 'bg-white/10 text-slate-200 hover:bg-white/15'
+            }`}
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            <span>전체 공식 1장 요약표 (26개)</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setViewMode('dictionary')}
             className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition cursor-pointer ${
               viewMode === 'dictionary'
@@ -242,7 +258,7 @@ export const FormulaPage: React.FC = () => {
       )}
 
       {/* 검색 & 과목 필터 바 (사전 / 암기카드 모드 시 표시) */}
-      {viewMode !== 'workbench' && (
+      {(viewMode === 'dictionary' || viewMode === 'flashcard') && (
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -284,6 +300,9 @@ export const FormulaPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* [모드 0] 전체 공식 1장 요약표 (26개 한눈에 보기) */}
+      {viewMode === 'cheatsheet' && <FormulaCheatSheet />}
 
       {/* [모드 1] 상세 공식 사전 */}
       {viewMode === 'dictionary' && (
