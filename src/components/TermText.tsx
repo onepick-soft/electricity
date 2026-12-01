@@ -21,8 +21,9 @@ const { termRegex, termLookup } = (() => {
 
   allTokens.sort((a, b) => b.length - a.length);
   const escaped = allTokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  // 앞글자가 한글/영문/숫자인 단어 중간("반대입니다"의 "대입", "높이도"의 "이도" 등)은 오매칭되지 않도록 경계 체크
   return {
-    termRegex: new RegExp(`(${escaped.join('|')})`, 'g'),
+    termRegex: new RegExp(`(?<![가-힣A-Za-z0-9])(${escaped.join('|')})`, 'g'),
     termLookup: lookup,
   };
 })();
