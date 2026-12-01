@@ -218,20 +218,16 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <button
                 type="button"
                 onClick={() => navigate(getLessonRoute(lastLesson.subjectId, lastLesson.id))}
-                className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-100 transition cursor-pointer"
+                title={`최근 학습: ${lastLesson.chapterTitle} - ${lastLesson.title}`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
               >
-                <PlayCircle className="w-4 h-4 text-amber-400" />
-                <span className="max-w-[160px] truncate">이어보기: {lastLesson.chapterTitle}</span>
+                <PlayCircle className="w-4 h-4 shrink-0" />
+                <span>진도 이어하기</span>
+                <span className="hidden md:inline text-xs font-semibold text-slate-900/80 max-w-[150px] truncate">
+                  · {lastLesson.chapterTitle}
+                </span>
               </button>
             )}
-
-            <Link
-              to="/cbt"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition"
-            >
-              <Award className="w-4 h-4" />
-              <span>실전 CBT 응시</span>
-            </Link>
           </div>
         </div>
       </header>
