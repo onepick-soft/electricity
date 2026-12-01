@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { BookOpen, ExternalLink, Lightbulb, Sparkles, X } from 'lucide-react';
@@ -35,9 +35,23 @@ interface TermTextProps {
 
 // 본문 텍스트 속 전기 전문용어를 자동 감지해 위키 스타일 클릭 툴팁으로 띄워주는 컴포넌트
 export const TermText: React.FC<TermTextProps> = ({ text, className = '' }) => {
-  const [activeTerm, setActiveTerm] = useState<GlossaryTerm | null>(null);
-  const [anchorRect, setAnchorRect] = useState<{ top: number; left: number } | null>(null);
+  const [activeState, setActiveState] = useState<{ term: GlossaryTerm; seq: number } | null>(null);
+  const activeTerm = activeState?.term ?? null;
+  const [popupPos, setPopupPos] = useState<{
+    top: number;
+    left: number;
+    placement: 'below' | 'above';
+    ready: boolean;
+  } | null>(null);
   const popupRef = useRef<HTMLDivElement | null>(null);
+  const triggerElRef = useRef<HTMLButtonElement | null>(null);
+  const placementRef = useRef<'below' | 'above'>('below');
+
+  const closeTooltip = useCallback(() => {
+    setActiveState(null);
+    setPopupPos(null);
+    triggerElRef.current = null;
+  }, []);
 
   const segments = useMemo(() => {
     if (!text) return [];
@@ -49,38 +63,126 @@ export const TermText: React.FC<TermTextProps> = ({ text, className = '' }) => {
     }));
   }, [text]);
 
+  // 트리거 버튼의 문서 기준 절대 좌표를 계산해 부모 위치와 동일하게 열리도록 배치
+  // (하단에 스크롤 여유가 없거나 화면 하단에서 잘리면 자동으로 위쪽으로 전환)
+  const computePosition = useCallback((redecidePlacement: boolean) => {
+    const trigger = triggerElRef.current;
+    const popup = popupRef.current;
+    if (!trigger) return;
+
+    const rect = trigger.getBoundingClientRect();
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+    const docHeight = Math.max(
+      document.documentElement.scrollHeight,
+      document.body.scrollHeight
+    );
+
+    const popupW = popup?.offsetWidth || Math.min(350, viewportW - 24);
+    const popupH = popup?.offsetHeight || 240;
+
+    const docTop = rect.top + scrollY;
+    const docBottom = rect.bottom + scrollY;
+    const docLeft = rect.left + scrollX;
+
+    const desiredLeft = Math.min(
+      Math.max(scrollX + 12, docLeft + rect.width / 2 - popupW / 2),
+      scrollX + viewportW - popupW - 12
+    );
+
+    let placement: 'below' | 'above' = placementRef.current;
+    if (redecidePlacement) {
+      const clipsDocBottom = docBottom + 8 + popupH > docHeight - 12;
+      const clipsViewportBottom = rect.bottom + 8 + popupH > viewportH - 12;
+      const canFitAbove = docTop - 8 - popupH >= 12;
+      placement = (clipsDocBottom || clipsViewportBottom) && canFitAbove ? 'above' : 'below';
+      placementRef.current = placement;
+    }
+
+    let desiredTop = placement === 'above' ? docTop - popupH - 8 : docBottom + 8;
+    // 위·아래 모두 여유가 부족해 문서 하단/상단을 벗어나는 경우에만 안전하게 클램핑
+    if (desiredTop + popupH > docHeight - 12) {
+      desiredTop = Math.max(12, docHeight - popupH - 12);
+    }
+    if (desiredTop < 12) {
+      desiredTop = 12;
+    }
+
+    setPopupPos((prev) => {
+      if (
+        prev &&
+        prev.ready &&
+        prev.placement === placement &&
+        Math.abs(prev.top - desiredTop) < 0.5 &&
+        Math.abs(prev.left - desiredLeft) < 0.5
+      ) {
+        return prev;
+      }
+      return { top: desiredTop, left: desiredLeft, placement, ready: true };
+    });
+  }, []);
+
+  // 팝업이 마운트되거나 다른 단어 위치로 바뀐 직후 실제 높이를 측정해 정확한 문서 좌표에 배치
+  useLayoutEffect(() => {
+    if (!activeState) return;
+    computePosition(true);
+  }, [activeState, computePosition]);
+
   useEffect(() => {
-    if (!activeTerm) return;
+    if (!activeState) return;
     const handleOutside = (e: MouseEvent) => {
-      if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
-        setActiveTerm(null);
+      const target = e.target as Node;
+      if (
+        popupRef.current &&
+        !popupRef.current.contains(target) &&
+        (!triggerElRef.current || !triggerElRef.current.contains(target))
+      ) {
+        closeTooltip();
       }
     };
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveTerm(null);
+      if (e.key === 'Escape') closeTooltip();
     };
+    const handleResize = () => computePosition(true);
+    // 내부 스크롤 컨테이너가 스크롤될 때도 부모(클릭한 용어) 위치를 그대로 따라감
+    const handleScroll = (e: Event) => {
+      if (e.target !== document && e.target !== window) {
+        computePosition(false);
+      }
+    };
+
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleEsc);
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', handleScroll, true);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleEsc);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [activeTerm]);
+  }, [activeState, computePosition, closeTooltip]);
 
   const handleOpenTerm = (e: React.MouseEvent<HTMLButtonElement>, entry: GlossaryTerm) => {
     e.stopPropagation();
-    const rect = e.currentTarget.getBoundingClientRect();
-    const viewportW = window.innerWidth;
-    const popupW = Math.min(350, viewportW - 24);
-    const desiredLeft = Math.min(
-      Math.max(12, rect.left + rect.width / 2 - popupW / 2),
-      viewportW - popupW - 12
-    );
-    const showAbove = rect.bottom + 250 > window.innerHeight && rect.top > 240;
-    const desiredTop = showAbove ? Math.max(12, rect.top - 235) : rect.bottom + 8;
+    const clickedBtn = e.currentTarget;
+    if (activeState && triggerElRef.current === clickedBtn) {
+      closeTooltip();
+      return;
+    }
 
-    setAnchorRect({ top: desiredTop, left: desiredLeft });
-    setActiveTerm(entry);
+    triggerElRef.current = clickedBtn;
+    const rect = clickedBtn.getBoundingClientRect();
+    // 1프레임 깜빡임 없이 마운트 후 useLayoutEffect에서 실제 크기 기준으로 최종 보정
+    setPopupPos({
+      top: rect.bottom + window.scrollY + 8,
+      left: rect.left + window.scrollX,
+      placement: 'below',
+      ready: false,
+    });
+    setActiveState((prev) => ({ term: entry, seq: (prev?.seq ?? 0) + 1 }));
   };
 
   return (
@@ -103,14 +205,18 @@ export const TermText: React.FC<TermTextProps> = ({ text, className = '' }) => {
         )}
       </span>
 
-      {/* 위키 스타일 플로팅 툴팁 팝오버 (Portal로 document.body에 직접 렌더링해 overflow-hidden·transform 잘림 완전 방지) */}
+      {/* 위키 스타일 플로팅 툴팁 (문서 절대 좌표 absolute + document.body 포털: 페이지 스크롤과 자연스럽게 함께 이동, 하단 잘림 자동 보정) */}
       {activeTerm &&
-        anchorRect &&
+        popupPos &&
         createPortal(
           <div
             ref={popupRef}
-            style={{ top: anchorRect.top, left: anchorRect.left }}
-            className="fixed z-[9999] w-[min(350px,calc(100vw-24px))] rounded-2xl bg-[#0b192c] text-white border border-amber-400/50 shadow-2xl p-4 space-y-3 animate-rise text-left"
+            style={{
+              top: popupPos.top,
+              left: popupPos.left,
+              visibility: popupPos.ready ? 'visible' : 'hidden',
+            }}
+            className="absolute z-[9999] w-[min(350px,calc(100vw-24px))] rounded-2xl bg-[#0b192c] text-white border border-amber-400/50 shadow-2xl p-4 space-y-3 animate-rise text-left"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-2">
@@ -134,7 +240,7 @@ export const TermText: React.FC<TermTextProps> = ({ text, className = '' }) => {
               </div>
               <button
                 type="button"
-                onClick={() => setActiveTerm(null)}
+                onClick={closeTooltip}
                 className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 cursor-pointer"
                 aria-label="닫기"
               >
@@ -162,7 +268,7 @@ export const TermText: React.FC<TermTextProps> = ({ text, className = '' }) => {
               </span>
               <Link
                 to={`/glossary?term=${activeTerm.id}`}
-                onClick={() => setActiveTerm(null)}
+                onClick={closeTooltip}
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 hover:underline shrink-0"
               >
                 <span>전체 사전</span>
