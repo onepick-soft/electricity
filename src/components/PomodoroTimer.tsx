@@ -97,9 +97,9 @@ export const PomodoroTimer: React.FC = () => {
 
   // 드래그 시작 핸들러 (마우스 + 터치 통합 Pointer Events)
   const handlePointerDown = (e: React.PointerEvent) => {
-    // 버튼 클릭 시에는 드래그 시작 안 함 (단, 접힌 알약 버튼 자체는 드래그/클릭 겸용)
     const target = e.target as HTMLElement;
-    if (expanded && target.closest('button') && !target.closest('[data-drag-handle="true"]')) {
+    // 펼쳐진 상태에서 투명도·알람음·닫기 등 어떤 버튼이든 누르면 절대 드래그/포인터 캡처하지 않음
+    if (expanded && target.closest('button')) {
       return;
     }
 
@@ -115,6 +115,19 @@ export const PomodoroTimer: React.FC = () => {
       origY: rect.top,
     };
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+
+  // 타이머 펼칠 때 화면 밖으로 잘리지 않도록 위치 자동 보정
+  const openExpanded = () => {
+    setStealthAlarmOnly(false);
+    setPos((prev) => {
+      if (!prev) return null;
+      return {
+        x: Math.max(8, Math.min(window.innerWidth - 340, prev.x)),
+        y: Math.max(8, Math.min(window.innerHeight - 430, prev.y)),
+      };
+    });
+    setExpanded(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -247,18 +260,16 @@ export const PomodoroTimer: React.FC = () => {
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - progressRatio);
 
-  const opacityStyle =
-    opacityLevel === 100 ? 'opacity-100' : opacityLevel === 65 ? 'opacity-65 hover:opacity-100' : 'opacity-35 hover:opacity-100';
-
-  const positionStyle: React.CSSProperties = pos
-    ? { left: pos.x, top: pos.y }
-    : { right: 16, bottom: 16 };
+  const positionStyle: React.CSSProperties = {
+    ...(pos ? { left: pos.x, top: pos.y } : { right: 16, bottom: 16 }),
+    opacity: opacityLevel / 100,
+  };
 
   return (
     <div
       ref={containerRef}
       style={positionStyle}
-      className={`fixed z-40 touch-none select-none transition-opacity duration-200 ${opacityStyle}`}
+      className="fixed z-40 touch-none select-none transition-opacity duration-200"
     >
       {/* 1. 알람만 받기 초미니 숨김 모드 */}
       {stealthAlarmOnly && !expanded ? (
@@ -269,11 +280,10 @@ export const PomodoroTimer: React.FC = () => {
           onPointerUp={handlePointerUp}
           onClick={() => {
             if (dragRef.current.moved) return;
-            setStealthAlarmOnly(false);
-            setExpanded(true);
+            openExpanded();
           }}
           title="알람 대기 중 (드래그 이동 / 클릭해서 열기)"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#0b192c]/60 hover:bg-[#0b192c] text-amber-300 border border-amber-400/40 shadow-md text-[11px] font-mono-tech font-bold cursor-grab active:cursor-grabbing"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#0b192c]/70 hover:bg-[#0b192c] text-amber-300 border border-amber-400/40 shadow-md text-[11px] font-mono-tech font-bold cursor-grab active:cursor-grabbing"
         >
           <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
           <span>알람 대기</span>
@@ -287,7 +297,7 @@ export const PomodoroTimer: React.FC = () => {
           onPointerUp={handlePointerUp}
           onClick={() => {
             if (dragRef.current.moved) return;
-            setExpanded(true);
+            openExpanded();
           }}
           title="드래그해서 위치 이동 / 클릭해서 뽀모도로 열기"
           className={`flex items-center gap-2 px-4 py-2.5 rounded-full shadow-xl border-2 font-mono-tech font-bold text-xs sm:text-sm transition cursor-grab active:cursor-grabbing ${
@@ -301,23 +311,23 @@ export const PomodoroTimer: React.FC = () => {
           {running && <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />}
         </button>
       ) : (
-        /* 3. 펼쳐진 타이머 카드 (상단 바 드래그 이동 지원) */
+        /* 3. 펼쳐진 타이머 카드 (좌측 그립 영역만 드래그, 우측 버튼 영역 완전 분리) */
         <div className="w-[310px] sm:w-[330px] rounded-3xl bg-[#0b192c]/95 backdrop-blur-md text-white border border-slate-700 shadow-2xl overflow-hidden animate-rise">
-          {/* 드래그 가능한 상단 핸들 바 */}
-          <div
-            data-drag-handle="true"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            className="px-4 py-3 bg-black/35 border-b border-white/10 flex items-center justify-between cursor-grab active:cursor-grabbing"
-            title="여기를 잡고 화면 어디든 드래그하세요"
-          >
-            <div className="flex items-center gap-1.5">
+          <div className="px-4 py-3 bg-black/35 border-b border-white/10 flex items-center justify-between gap-2">
+            {/* 좌측: 드래그 전용 핸들 */}
+            <div
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              className="flex-1 flex items-center gap-1.5 py-0.5 cursor-grab active:cursor-grabbing"
+              title="여기를 잡고 화면 어디든 드래그하세요"
+            >
               <GripHorizontal className="w-4 h-4 text-slate-400" />
               <Timer className="w-4 h-4 text-amber-400" />
               <span className="font-display font-bold text-sm">🍅 뽀모도로</span>
             </div>
-            <div className="flex items-center gap-1">
+            {/* 우측: 클릭 전용 액션 버튼 (드래그 간섭 0%) */}
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={cycleOpacity}
