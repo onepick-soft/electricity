@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { StudyProvider } from './context/StudyContext';
 import { Layout } from './components/Layout';
 import { LandingPage } from './pages/LandingPage';
@@ -16,7 +16,7 @@ import { AdminPage } from './pages/AdminPage';
 export const App: React.FC = () => {
   return (
     <StudyProvider>
-      <BrowserRouter>
+      <HashRouter>
         <Layout>
           <Routes>
             <Route path="/" element={<LandingPage />} />
@@ -38,7 +38,7 @@ export const App: React.FC = () => {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>
-      </BrowserRouter>
+      </HashRouter>
     </StudyProvider>
   );
 };
