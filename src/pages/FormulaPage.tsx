@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowLeft,
   Bookmark,
   Calculator,
   CheckCircle2,
@@ -17,6 +18,11 @@ import { MathFormula } from '../components/MathFormula';
 import { StepSolverCard } from '../components/StepSolverCard';
 
 export const FormulaPage: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const fromLabel = (location.state as { fromLabel?: string } | null)?.fromLabel;
+
   const {
     formulas,
     masteredFormulaIds,
@@ -25,7 +31,20 @@ export const FormulaPage: React.FC = () => {
     isBookmarked,
   } = useStudy();
 
-  const [viewMode, setViewMode] = useState<'dictionary' | 'flashcard' | 'workbench'>('dictionary');
+  const initialMode =
+    searchParams.get('mode') === 'flashcard'
+      ? 'flashcard'
+      : searchParams.get('mode') === 'workbench'
+        ? 'workbench'
+        : 'dictionary';
+  const [viewMode, setViewMode] = useState<'dictionary' | 'flashcard' | 'workbench'>(initialMode);
+
+  useEffect(() => {
+    const m = searchParams.get('mode');
+    if (m === 'flashcard' || m === 'workbench' || m === 'dictionary') {
+      setViewMode(m);
+    }
+  }, [searchParams]);
   const [searchQuery, setSearchQuery] = useState('');
   const [subjectFilter, setSubjectFilter] = useState<string>('all');
   const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({});
@@ -63,6 +82,26 @@ export const FormulaPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* 상단 이전 페이지 돌아가기 바 */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            if (window.history.length > 1) {
+              navigate(-1);
+            } else {
+              navigate('/dashboard');
+            }
+          }}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-900 font-bold text-xs sm:text-sm shadow-2xs transition cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4 text-amber-600" />
+          <span>
+            {fromLabel ? `이전 강의로 돌아가기 (${fromLabel})` : '이전 페이지로 돌아가기'}
+          </span>
+        </button>
+      </div>
+
       {/* 상단 헤더 */}
       <div className="rounded-3xl blueprint-grid text-white p-6 sm:p-8 border border-slate-800 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">

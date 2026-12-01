@@ -270,7 +270,8 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
                 STEP 05 · 필수 공식 · 단위 · 자주 하는 실수 주의보
               </span>
               <Link
-                to="/formula"
+                to="/formula?mode=flashcard"
+                state={{ fromLabel: `${subject.name} · ${activeLesson.chapterTitle}` }}
                 className="text-xs font-bold text-blue-700 hover:underline"
               >
                 공식 사전에서 암기카드로 보기 →

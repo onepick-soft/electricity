@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
@@ -140,6 +141,7 @@ const MagicTriangle: React.FC<{
 };
 
 export const BasicFormulasPage: React.FC = () => {
+  const navigate = useNavigate();
   const {
     masteredFormulaIds,
     toggleFormulaMastered,
@@ -160,6 +162,17 @@ export const BasicFormulasPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <div>
+        <button
+          type="button"
+          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/dashboard'))}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-900 font-bold text-xs sm:text-sm shadow-2xs transition cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4 text-amber-600" />
+          <span>이전 페이지로 돌아가기</span>
+        </button>
+      </div>
+
       {/* 상단 히어로 배너 */}
       <section className="rounded-3xl blueprint-grid text-white p-6 sm:p-8 border border-slate-800 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
