@@ -21,6 +21,7 @@ import { useStudy } from '../context/StudyContext';
 import { ElectricVisualizer } from '../components/ElectricVisualizers';
 import { MathFormula } from '../components/MathFormula';
 import { StepSolverCard } from '../components/StepSolverCard';
+import { TermText } from '../components/TermText';
 
 interface CourseStudyPageProps {
   subjectId: SubjectSlug;
@@ -217,7 +218,7 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
               STEP 02 · 초보자 눈높이 한 문장 설명
             </div>
             <p className="font-display text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
-              “{activeLesson.oneLinePlain}”
+              “<TermText text={activeLesson.oneLinePlain} />”
             </p>
           </section>
 
@@ -231,7 +232,7 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
                 💡 {activeLesson.analogyTitle}
               </h3>
               <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                {activeLesson.analogyBody}
+                <TermText text={activeLesson.analogyBody} />
               </p>
             </div>
             <ElectricVisualizer
@@ -257,7 +258,9 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
                       쉬운 뜻: {cc.easyHint}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-700 leading-relaxed">{cc.definition}</p>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    <TermText text={cc.definition} />
+                  </p>
                 </div>
               ))}
             </div>
@@ -347,7 +350,7 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
                     <div className="flex items-start justify-between gap-3">
                       <h4 className="font-bold text-base text-slate-900 leading-snug">
                         <span className="font-mono-tech text-amber-700 mr-2">확인 0{qIdx + 1}.</span>
-                        {q.question}
+                        <TermText text={q.question} />
                       </h4>
                       <span className="shrink-0 text-[11px] font-mono-tech px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
                         {q.difficulty}
@@ -419,7 +422,9 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
                             </>
                           )}
                         </div>
-                        <p className="text-slate-800 leading-relaxed">{q.explanationSummary}</p>
+                        <p className="text-slate-800 leading-relaxed">
+                          <TermText text={q.explanationSummary} />
+                        </p>
                         {q.calculationSteps && (
                           <div className="pt-1 space-y-1 text-xs font-mono-tech text-slate-700">
                             {q.calculationSteps.map((cs) => (

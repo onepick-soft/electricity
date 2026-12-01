@@ -12,6 +12,7 @@ import {
 import { Difficulty } from '../types';
 import { SUBJECTS } from '../data';
 import { useStudy } from '../context/StudyContext';
+import { TermText } from '../components/TermText';
 
 export const QuizBankPage: React.FC = () => {
   const {
@@ -229,7 +230,7 @@ export const QuizBankPage: React.FC = () => {
                 </div>
 
                 <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug">
-                  {q.question}
+                  <TermText text={q.question} />
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -323,7 +324,9 @@ export const QuizBankPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-800 leading-relaxed">{q.explanationSummary}</p>
+                    <p className="text-sm text-slate-800 leading-relaxed">
+                      <TermText text={q.explanationSummary} />
+                    </p>
 
                     {q.calculationSteps && (
                       <div className="p-3 rounded-xl bg-white/90 border border-slate-200 space-y-1 text-xs font-mono-tech text-slate-800">

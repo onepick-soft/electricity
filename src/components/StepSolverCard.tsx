@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, ChevronRight, Eye, Layers, Sparkles } from 'lucide-react';
 import { StepCalculation } from '../types';
+import { TermText } from './TermText';
 
 interface StepSolverCardProps {
   data: StepCalculation;
@@ -27,7 +28,7 @@ export const StepSolverCard: React.FC<StepSolverCardProps> = ({
             {badgeLabel}
           </span>
           <h4 className="text-base sm:text-lg font-bold leading-snug text-slate-50">
-            예제: {data.problemTitle}
+            예제: <TermText text={data.problemTitle} />
           </h4>
         </div>
 
@@ -84,7 +85,7 @@ export const StepSolverCard: React.FC<StepSolverCardProps> = ({
                 )}
               </div>
               <p className="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
-                {st.content}
+                <TermText text={st.content} />
               </p>
             </div>
           </div>

@@ -7,6 +7,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { CourseStudyPage } from './pages/CourseStudyPage';
 import { BasicFormulasPage } from './pages/BasicFormulasPage';
 import { FormulaPage } from './pages/FormulaPage';
+import { GlossaryPage } from './pages/GlossaryPage';
 import { BookmarksPage } from './pages/BookmarksPage';
 import { QuizBankPage } from './pages/QuizBankPage';
 import { CbtExamPage } from './pages/CbtExamPage';
@@ -32,6 +33,7 @@ export const App: React.FC = () => {
             <Route path="/study/facilities" element={<CourseStudyPage subjectId="facilities" />} />
             <Route path="/formula/basics" element={<BasicFormulasPage />} />
             <Route path="/formula" element={<FormulaPage />} />
+            <Route path="/glossary" element={<GlossaryPage />} />
             <Route path="/bookmarks" element={<BookmarksPage />} />
             <Route path="/quiz" element={<QuizBankPage />} />
             <Route path="/cbt" element={<CbtExamPage />} />
