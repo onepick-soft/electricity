@@ -141,17 +141,23 @@ export const ElectricVisualizer: React.FC<ElectricVisualizerProps> = ({ type, ca
                 방해꾼 저항 R = {resistance}Ω
               </text>
 
-              {/* 우측 전구 부하 */}
+              {/* 우측 전구 부하 (소비전력 P = V × I) */}
+              <text x="395" y="42" textAnchor="middle" fill="#fde68a" fontSize="10.5" fontWeight="700">
+                💡 전구(소비전력 P)
+              </text>
               <circle
                 cx="395"
                 cy="108"
-                r="24"
+                r="26"
                 fill="#fbbf24"
                 opacity={Math.min(0.95, 0.18 + currentI * 0.14)}
               />
-              <circle cx="395" cy="108" r="18" fill="#fef08a" stroke="#f59e0b" strokeWidth="2.5" />
+              <circle cx="395" cy="108" r="20" fill="#fef08a" stroke="#f59e0b" strokeWidth="2.5" />
               <text x="395" y="112" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="800">
                 {powerW}W
+              </text>
+              <text x="395" y="182" textAnchor="middle" fill="#fcd34d" fontSize="10" fontWeight="700">
+                P = {voltage}V × {currentI}A
               </text>
 
               {/* 중앙 전류 판독기 */}
@@ -198,6 +204,19 @@ export const ElectricVisualizer: React.FC<ElectricVisualizerProps> = ({ type, ca
                 className="w-full accent-rose-400 cursor-pointer"
               />
               <p className="text-xs text-slate-300 mt-1">저항을 키울수록 통로가 좁아져 전류가 줄어듭니다.</p>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/35 space-y-1">
+              <div className="flex justify-between text-xs">
+                <span className="text-amber-300 font-bold">③ 💡 오른쪽 노란 원 = 전구 소비전력 (P)</span>
+                <span className="font-mono-tech font-bold text-white">{powerW} W</span>
+              </div>
+              <div className="text-xs font-mono-tech text-teal-200">
+                P = V × I = {voltage}V × {currentI}A = {powerW}W
+              </div>
+              <p className="text-[11px] text-slate-300 leading-relaxed">
+                전압과 전류를 곱한 값(와트 W)으로, 숫자가 클수록 전구가 더 밝게 빛납니다!
+              </p>
             </div>
           </div>
         </div>
