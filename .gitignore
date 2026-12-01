@@ -14,6 +14,7 @@ npm-debug.log*
 .env
 .env.local
 .env.*.local
+superbase_api.txt
 
 # Editor & OS files
 .vscode/*
