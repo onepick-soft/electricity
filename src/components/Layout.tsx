@@ -17,6 +17,8 @@ import {
   PlayCircle,
   Settings,
   ShieldAlert,
+  Sparkles,
+  Star,
   Wrench,
   X,
   Zap,
@@ -41,6 +43,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     publishedLessons,
     progress,
     wrongAnswers,
+    bookmarks,
     lastLessonId,
     examStandard,
     todayStudiedMinutes,
@@ -87,12 +90,19 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     {
       groupLabel: 'STEP 3 · 공식·문제·실전 CBT',
       items: [
-        { to: '/formula', label: '공식 사전 · 암기카드', icon: BookMarked },
+        { to: '/formula/basics', label: '기초 공식 집중 암기', badge: 'V=IR', icon: Sparkles },
+        { to: '/formula', label: '전체 공식 사전 · 카드', icon: BookMarked },
         { to: '/quiz', label: '단원별 문제은행', icon: CheckSquare },
         { to: '/cbt', label: '실전 CBT 모의시험', badge: `${examStandard.questionCount}문항`, icon: MonitorCheck },
         {
+          to: '/bookmarks',
+          label: '즐겨찾기 관리실',
+          badge: bookmarks.length > 0 ? `${bookmarks.length}` : undefined,
+          icon: Star,
+        },
+        {
           to: '/wrong-notes',
-          label: '오답노트 · 북마크',
+          label: '오답노트 복습실',
           badge: unresolvedWrongCount > 0 ? `${unresolvedWrongCount}` : undefined,
           icon: FileWarning,
         },
@@ -205,7 +215,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                       <NavLink
                         key={item.to}
                         to={item.to}
-                        end={item.to === '/'}
+                        end={item.to === '/' || item.to === '/formula'}
                         className={({ isActive }) =>
                           `flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
                             isActive

@@ -84,6 +84,8 @@ interface StudyContextValue extends PersistedState {
   ) => boolean;
   toggleWrongResolved: (questionId: string) => void;
   toggleBookmark: (targetType: BookmarkItem['targetType'], targetId: string) => void;
+  updateBookmarkNote: (bookmarkId: string, note: string) => void;
+  clearBookmarksByType: (targetType?: BookmarkItem['targetType']) => void;
   isBookmarked: (targetType: BookmarkItem['targetType'], targetId: string) => boolean;
   toggleFormulaMastered: (formulaId: string) => void;
   saveExamResult: (result: Omit<ExamResult, 'id' | 'createdAt'>) => ExamResult;
@@ -264,6 +266,20 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const isBookmarked = (targetType: BookmarkItem['targetType'], targetId: string) =>
     state.bookmarks.some((b) => b.targetType === targetType && b.targetId === targetId);
+
+  const updateBookmarkNote = (bookmarkId: string, note: string) => {
+    setState((s) => ({
+      ...s,
+      bookmarks: s.bookmarks.map((b) => (b.id === bookmarkId ? { ...b, note } : b)),
+    }));
+  };
+
+  const clearBookmarksByType = (targetType?: BookmarkItem['targetType']) => {
+    setState((s) => ({
+      ...s,
+      bookmarks: targetType ? s.bookmarks.filter((b) => b.targetType !== targetType) : [],
+    }));
+  };
 
   const toggleFormulaMastered = (formulaId: string) => {
     setState((s) => ({
@@ -539,6 +555,8 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         recordQuestionAttempt,
         toggleWrongResolved,
         toggleBookmark,
+        updateBookmarkNote,
+        clearBookmarksByType,
         isBookmarked,
         toggleFormulaMastered,
         saveExamResult,

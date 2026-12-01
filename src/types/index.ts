@@ -170,6 +170,7 @@ export interface BookmarkItem {
   id: string;
   targetType: 'lesson' | 'formula' | 'question';
   targetId: string;
+  note?: string;
   createdAt: string;
 }
 

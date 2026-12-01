@@ -78,10 +78,24 @@ export const FormulaPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-white/10 border border-white/15 rounded-2xl px-4 py-3 text-right">
-            <div className="text-xs text-slate-300">내 공식 암기 완료율</div>
-            <div className="font-mono-tech text-2xl font-bold text-amber-300">
-              {masteredFormulaIds.length} / {formulas.length} 개
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/formula/basics"
+              className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition"
+            >
+              ⚡ 기초 공식 집중 암기 (V=IR 등) →
+            </Link>
+            <Link
+              to="/bookmarks"
+              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs transition"
+            >
+              ⭐ 내 즐겨찾기 관리
+            </Link>
+            <div className="bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 text-right">
+              <div className="text-[11px] text-slate-300">내 공식 암기 완료율</div>
+              <div className="font-mono-tech text-lg font-bold text-amber-300">
+                {masteredFormulaIds.length} / {formulas.length} 개
+              </div>
             </div>
           </div>
         </div>
