@@ -273,7 +273,7 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
                 STEP 05 · 필수 공식 · 단위 · 자주 하는 실수 주의보
               </span>
               <Link
-                to="/formula?mode=flashcard"
+                to={`/formula?mode=flashcard&lesson=${activeLesson.id}&subject=${activeLesson.subjectId}`}
                 state={{ fromLabel: `${subject.name} · ${activeLesson.chapterTitle}` }}
                 className="text-xs font-bold text-blue-700 hover:underline"
               >

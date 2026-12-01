@@ -18,12 +18,39 @@ import { MathFormula } from '../components/MathFormula';
 import { StepSolverCard } from '../components/StepSolverCard';
 import { useScrollHide } from '../hooks/useScrollDirection';
 
+// 선행 기초 수학·전기 기초 등 모든 단원 ID와 관련 공식 ID 1:1 매핑
+const LESSON_FORMULA_FALLBACK: Record<string, string[]> = {
+  'math-1': ['f-ohm', 'f-parallel-r'],
+  'math-2': ['f-parallel-r'],
+  'math-3': ['f-wire-r', 'f-transformer'],
+  'math-4': ['f-ohm', 'f-power-dc'],
+  'math-5': ['f-ac-impedance', 'f-three-phase'],
+  'math-6': ['f-ohm', 'f-power-dc'],
+  'math-7': ['f-ac-impedance'],
+  'math-8': ['f-power-dc'],
+  'elec-1': ['f-ohm'],
+  'elec-2': ['f-ohm', 'f-capacitor'],
+  'elec-3': ['f-ohm', 'f-power-dc'],
+  'elec-4': ['f-wire-r'],
+  'elec-5': ['f-parallel-r'],
+  'elec-6': ['f-power-dc'],
+  'elec-7': ['f-ohm'],
+  'elec-8': ['f-ohm'],
+  'theory-3': ['f-fleming-induce'],
+  'theory-7': ['f-ac-impedance'],
+  'mach-2': ['f-sync-slip'],
+  'fac-1': ['f-kec-summary'],
+  'fac-2': ['f-kec-summary'],
+  'fac-5': ['f-kec-summary'],
+};
+
 export const FormulaPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const hideOnScroll = useScrollHide(80);
   const fromLabel = (location.state as { fromLabel?: string } | null)?.fromLabel;
+  const lessonFilterId = searchParams.get('lesson');
 
   const {
     formulas,
@@ -59,7 +86,13 @@ export const FormulaPage: React.FC = () => {
   const [inputC, setInputC] = useState<number>(4);
 
   const filteredFormulas = useMemo(() => {
+    const fallbackIds = lessonFilterId ? LESSON_FORMULA_FALLBACK[lessonFilterId] ?? [] : [];
+
     return formulas.filter((f) => {
+      if (lessonFilterId) {
+        const matchLesson = f.lessonId === lessonFilterId || fallbackIds.includes(f.id);
+        if (!matchLesson) return false;
+      }
       const matchSub = subjectFilter === 'all' || f.subjectId === subjectFilter;
       const q = searchQuery.trim().toLowerCase();
       const matchQuery =
@@ -74,7 +107,7 @@ export const FormulaPage: React.FC = () => {
         );
       return matchSub && matchQuery;
     });
-  }, [formulas, subjectFilter, searchQuery]);
+  }, [formulas, subjectFilter, searchQuery, lessonFilterId]);
 
   const getLessonPath = (subjectId: string, lessonId: string) => {
     if (subjectId === 'math-basics') return `/start/math-basics?lesson=${lessonId}`;
@@ -185,6 +218,28 @@ export const FormulaPage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* 특정 강의에서 연결되어 넘어온 경우 현재 주제 필터 안내 배너 */}
+      {lessonFilterId && (
+        <div className="p-4 rounded-2xl bg-amber-50 border-2 border-amber-400 flex flex-wrap items-center justify-between gap-3 animate-rise">
+          <div className="text-xs sm:text-sm font-bold text-slate-900">
+            🎯 {fromLabel ? `[${fromLabel}]` : '선택한 강의'} 주제와 바로 연결된 공식 카드{' '}
+            <span className="text-amber-700">{filteredFormulas.length}개</span>만 모아 보고 있습니다.
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const next = new URLSearchParams(searchParams);
+              next.delete('lesson');
+              next.delete('subject');
+              setSearchParams(next);
+            }}
+            className="px-3.5 py-1.5 rounded-xl bg-[#0b192c] text-amber-300 text-xs font-bold cursor-pointer"
+          >
+            전체 {formulas.length}개 공식 모두 보기
+          </button>
+        </div>
+      )}
 
       {/* 검색 & 과목 필터 바 (사전 / 암기카드 모드 시 표시) */}
       {viewMode !== 'workbench' && (
