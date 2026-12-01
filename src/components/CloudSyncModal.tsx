@@ -37,7 +37,6 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({ open, onClose })
     syncError,
     signInWithEmail,
     signUpWithEmail,
-    signInWithGoogle,
     signOut,
     syncNow,
   } = useStudy();
@@ -299,22 +298,6 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({ open, onClose })
                       : '무료 계정 만들고 동기화 시작'}
                 </button>
               </form>
-
-              <div className="relative text-center text-xs text-slate-400">
-                <span className="bg-white px-2 relative z-10">또는 간편 로그인</span>
-                <div className="absolute inset-x-0 top-1/2 h-px bg-slate-200" />
-              </div>
-
-              <button
-                type="button"
-                onClick={async () => {
-                  const res = await signInWithGoogle();
-                  if (res.error) setFeedback({ type: 'err', msg: res.error });
-                }}
-                className="w-full py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer"
-              >
-                Google 계정으로 계속하기
-              </button>
             </div>
           )}
         </div>
