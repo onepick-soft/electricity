@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Activity, AlertTriangle, CheckCircle2, RefreshCw, ShieldCheck, Sliders, Zap } from 'lucide-react';
 import { VisualizerType } from '../types';
 import { MagicTriangleSvg } from './MagicTriangleSvg';
+import { RightTriangleVisualizer } from './RightTriangleVisualizer';
 
 interface ElectricVisualizerProps {
   type: VisualizerType;
@@ -62,6 +63,10 @@ export const ElectricVisualizer: React.FC<ElectricVisualizerProps> = ({ type, ca
         title="공식 하나만 외워서 3가지로 돌려쓰는 황금 삼각형 도형 (V = I × R)"
       />
     );
+  }
+
+  if (type === 'right-triangle') {
+    return <RightTriangleVisualizer />;
   }
 
   // ========== 1. 옴의 법칙 & 수압 비유 ==========

@@ -35,6 +35,7 @@ export interface StepCalculation {
 export type VisualizerType =
   | 'water-ohm'
   | 'magic-triangle'
+  | 'right-triangle'
   | 'series-parallel'
   | 'unit-converter'
   | 'ac-wave'
