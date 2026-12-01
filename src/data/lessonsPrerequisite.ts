@@ -347,12 +347,20 @@ export const PREREQUISITE_LESSONS: Lesson[] = [
     ],
     formulaNotes: [
       {
-        title: '3글자 곱셈 공식 변형 법칙',
+        title: '① 옴의 법칙 3글자 변형 (V=전압, I=전류, R=저항)',
+        latex: 'V = I \\times R \\iff I = \\frac{V}{R} \\iff R = \\frac{V}{I}',
+        plainFormula: '위층 V(전압) = 아래층 I(전류) × R(저항)',
+        unitsAndSymbols: 'V = 전압[V], I = 전류[A], R = 저항[Ω] (위 삼각형 도형과 100% 동일한 공식입니다!)',
+        condition: '전압·전류·저항 중 2개를 알고 나머지 1개를 구할 때',
+        commonMistake: 'I = V/R 인데 실수로 R/V 로 위아래를 뒤집지 않도록 "위층 주인공(V)"이 항상 분자로 간다고 기억하세요.',
+      },
+      {
+        title: '② 전력 공식 3글자 변형 (P=전력, V=전압, I=전류 — P는 저항이 아니에요!)',
         latex: 'P = V \\times I \\iff I = \\frac{P}{V} \\iff V = \\frac{P}{I}',
-        plainFormula: '결과값 = 앞 × 뒤  →  앞 = 결과값 ÷ 뒤',
-        unitsAndSymbols: '옴의 법칙(V=IR), 전력(P=VI), 전하량(Q=It) 모두 똑같은 구조입니다!',
-        condition: '미지수 1개를 남기고 나머지 숫자가 주어졌을 때',
-        commonMistake: 'I = V/R 인데 실수로 R/V 로 위아래를 바꿔 나누지 않도록 "위층 주인공(V, P, Q)"이 누구인지 꼭 기억하세요.',
+        plainFormula: '위층 P(소비전력, W) = 아래층 V(전압) × I(전류)',
+        unitsAndSymbols: '※ 주의: P는 저항(R)이 아니라 소비전력(Power, 단위 와트 W)입니다! 옴의 법칙(V=IR)과 마찬가지로 3글자 곱셈 구조라 똑같은 삼각형 규칙으로 변형합니다.',
+        condition: '소비전력(P)·전압(V)·전류(I) 중 2개를 알고 나머지 1개를 구할 때',
+        commonMistake: '알파벳이 비슷해 보여도 저항은 R(Resistance), 전력은 P(Power)로 완전히 다른 기호입니다!',
       },
     ],
     guidedExample: {
