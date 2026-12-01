@@ -82,7 +82,7 @@ export const MagicTriangleSvg: React.FC<MagicTriangleSvgProps> = ({
               />
               <text
                 x="160"
-                y={covered === 'top' ? '74' : '79'}
+                y="77"
                 fontSize="34"
                 fontWeight="800"
                 fill={covered === 'top' ? '#0b192c' : '#FBBF24'}
@@ -98,7 +98,7 @@ export const MagicTriangleSvg: React.FC<MagicTriangleSvgProps> = ({
                 fill={covered === 'top' ? '#0f172a' : '#CBD5E1'}
                 textAnchor="middle"
               >
-                {covered === 'top' ? '🖐️ 가림' : `${triangle.top.label}`}
+                {triangle.top.label}
               </text>
             </g>
 
@@ -133,7 +133,7 @@ export const MagicTriangleSvg: React.FC<MagicTriangleSvgProps> = ({
                 fill={covered === 'left' ? '#0f172a' : '#CBD5E1'}
                 textAnchor="middle"
               >
-                {covered === 'left' ? '🖐️ 가림' : triangle.bottomLeft.label}
+                {triangle.bottomLeft.label}
               </text>
             </g>
 
@@ -168,7 +168,7 @@ export const MagicTriangleSvg: React.FC<MagicTriangleSvgProps> = ({
                 fill={covered === 'right' ? '#0f172a' : '#CBD5E1'}
                 textAnchor="middle"
               >
-                {covered === 'right' ? '🖐️ 가림' : triangle.bottomRight.label}
+                {triangle.bottomRight.label}
               </text>
             </g>
 
