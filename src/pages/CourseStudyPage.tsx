@@ -6,10 +6,8 @@ import {
   Bookmark,
   BookOpen,
   CheckCircle2,
-  Flag,
   HelpCircle,
   Lightbulb,
-  MessageSquareWarning,
   ShieldCheck,
   Sparkles,
   Target,
@@ -41,7 +39,6 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
     recordQuestionAttempt,
     toggleBookmark,
     isBookmarked,
-    submitErrorReport,
   } = useStudy();
 
   const subject = SUBJECTS.find((s) => s.id === subjectId)!;
@@ -55,16 +52,11 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
 
   // 확인 문제 선택 답안 상태
   const [selectedChoices, setSelectedChoices] = useState<Record<string, number>>({});
-  const [reportOpen, setReportOpen] = useState(false);
-  const [reportNote, setReportNote] = useState('');
-  const [reportSent, setReportSent] = useState(false);
 
   useEffect(() => {
     if (activeLesson) {
       setLastLessonId(activeLesson.id);
       setSelectedChoices({});
-      setReportOpen(false);
-      setReportSent(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [activeLesson?.id]);
@@ -514,51 +506,6 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
-
-            {/* 콘텐츠 오류 제보 링크 (기획서 10장 반영) */}
-            <div className="pt-3 border-t border-teal-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-              <span>설명 중 더 쉽게 풀어주면 좋을 부분이나 오탈자가 있나요?</span>
-              <button
-                type="button"
-                onClick={() => setReportOpen(!reportOpen)}
-                className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-slate-950 underline cursor-pointer"
-              >
-                <MessageSquareWarning className="w-3.5 h-3.5" />
-                콘텐츠 개선·오류 신고하기
-              </button>
-            </div>
-
-            {reportOpen && (
-              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-2.5">
-                {reportSent ? (
-                  <p className="text-xs font-bold text-teal-800">
-                    ✓ 소중한 의견이 관리자 검수 보드에 접수되었습니다. 감사합니다!
-                  </p>
-                ) : (
-                  <>
-                    <input
-                      type="text"
-                      value={reportNote}
-                      onChange={(e) => setReportNote(e.target.value)}
-                      placeholder="예: 예제 3번 단위 설명을 조금 더 자세히 적어주세요"
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!reportNote.trim()) return;
-                        submitErrorReport(`${subject.name} - ${activeLesson.chapterTitle}`, reportNote);
-                        setReportNote('');
-                        setReportSent(true);
-                      }}
-                      className="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
-                    >
-                      <Flag className="w-3 h-3" /> 제보 등록
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
           </section>
         </div>
       </article>

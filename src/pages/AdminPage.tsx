@@ -155,7 +155,7 @@ export const AdminPage: React.FC = () => {
             }`}
           >
             <CheckSquare className="w-3.5 h-3.5" />
-            <span>3. 오류 신고 · 출시 전 체크리스트(16장)</span>
+            <span>3. 학습·검수 체크리스트</span>
           </button>
         </div>
       </div>
@@ -438,63 +438,30 @@ export const AdminPage: React.FC = () => {
         </div>
       )}
 
-      {/* 탭 3: 오류 신고 처리 & 기획서 16장 출시 전 체크리스트 */}
+      {/* 탭 3: 학습·검수 체크리스트 */}
       {tab === 'quality' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
-            <h2 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-teal-600" />
-              출시 전 필수 검수 체크리스트 (기획서 16장)
-            </h2>
-            <div className="space-y-2">
-              {checklist.map((item) => (
-                <label
-                  key={item.id}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer"
-                >
-                  <input
-                    type="checkbox"
-                    checked={item.checked}
-                    onChange={() => toggleChecklistItem(item.id)}
-                    className="w-4 h-4 accent-teal-600"
-                  />
-                  <span className={item.checked ? 'text-slate-900' : 'text-slate-500'}>
-                    {item.label}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
-            <h2 className="font-display text-lg font-bold text-slate-900">
-              학습자 콘텐츠 오류 신고 및 정정 기록
-            </h2>
-            <div className="space-y-3">
-              {errorReports.map((rep) => (
-                <div
-                  key={rep.id}
-                  className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs"
-                >
-                  <div className="flex items-center justify-between">
-                    <strong className="text-slate-900">{rep.targetTitle}</strong>
-                    <button
-                      type="button"
-                      onClick={() => toggleErrorReportStatus(rep.id)}
-                      className={`px-2.5 py-0.5 rounded font-bold cursor-pointer ${
-                        rep.status === '검토완료·반영'
-                          ? 'bg-teal-100 text-teal-900'
-                          : 'bg-amber-100 text-amber-900'
-                      }`}
-                    >
-                      {rep.status}
-                    </button>
-                  </div>
-                  <p className="text-slate-700">{rep.reporterNote}</p>
-                  <div className="text-slate-400 font-mono-tech">접수일: {rep.createdAt}</div>
-                </div>
-              ))}
-            </div>
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+          <h2 className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-teal-600" />
+            학습·검수 체크리스트 (기획서 16장)
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {checklist.map((item) => (
+              <label
+                key={item.id}
+                className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  checked={item.checked}
+                  onChange={() => toggleChecklistItem(item.id)}
+                  className="w-4 h-4 accent-teal-600"
+                />
+                <span className={item.checked ? 'text-slate-900' : 'text-slate-500'}>
+                  {item.label}
+                </span>
+              </label>
+            ))}
           </div>
         </div>
       )}
