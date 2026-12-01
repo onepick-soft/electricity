@@ -260,16 +260,17 @@ export const PomodoroTimer: React.FC = () => {
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - progressRatio);
 
-  const positionStyle: React.CSSProperties = {
-    ...(pos ? { left: pos.x, top: pos.y } : { right: 16, bottom: 16 }),
-    opacity: opacityLevel / 100,
-  };
+  const positionStyle: React.CSSProperties = pos
+    ? { left: pos.x, top: pos.y }
+    : { right: 16, bottom: 16 };
+
+  const bodyOpacity = opacityLevel / 100;
 
   return (
     <div
       ref={containerRef}
       style={positionStyle}
-      className="fixed z-40 touch-none select-none transition-opacity duration-200"
+      className="fixed z-40 touch-none select-none"
     >
       {/* 1. 알람만 받기 초미니 숨김 모드 */}
       {stealthAlarmOnly && !expanded ? (
@@ -282,14 +283,14 @@ export const PomodoroTimer: React.FC = () => {
             if (dragRef.current.moved) return;
             openExpanded();
           }}
+          style={{ opacity: bodyOpacity }}
           title="알람 대기 중 (드래그 이동 / 클릭해서 열기)"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#0b192c]/70 hover:bg-[#0b192c] text-amber-300 border border-amber-400/40 shadow-md text-[11px] font-mono-tech font-bold cursor-grab active:cursor-grabbing"
+          className="px-3 py-1.5 rounded-full bg-[#0b192c]/80 hover:bg-[#0b192c] text-slate-200 border border-slate-600 shadow-md text-[11px] font-mono-tech font-bold cursor-grab active:cursor-grabbing transition-opacity"
         >
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-          <span>알람 대기</span>
+          알람 대기
         </button>
       ) : !expanded ? (
-        /* 2. 접힌 알약 상태 (드래그 이동 + 클릭 펼침) */
+        /* 2. 최소화 상태: 토마토·깜빡임 없이 깔끔하게 숫자만 표시 */
         <button
           type="button"
           onPointerDown={handlePointerDown}
@@ -299,21 +300,26 @@ export const PomodoroTimer: React.FC = () => {
             if (dragRef.current.moved) return;
             openExpanded();
           }}
-          title="드래그해서 위치 이동 / 클릭해서 뽀모도로 열기"
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-full shadow-xl border-2 font-mono-tech font-bold text-xs sm:text-sm transition cursor-grab active:cursor-grabbing ${
+          style={{ opacity: bodyOpacity }}
+          title="드래그해서 위치 이동 / 클릭해서 타이머 열기"
+          className={`px-3.5 py-2 rounded-full shadow-lg border font-mono-tech font-bold text-sm tracking-tight transition cursor-grab active:cursor-grabbing ${
             running
-              ? 'bg-[#0b192c] text-amber-300 border-amber-400'
-              : 'bg-[#0b192c]/95 text-white border-slate-700 hover:border-amber-400'
+              ? 'bg-[#0b192c]/90 text-amber-300 border-amber-400/70'
+              : 'bg-[#0b192c]/85 text-white border-slate-600 hover:border-slate-400'
           }`}
         >
-          <span className="text-base leading-none">🍅</span>
-          <span>{running ? timeDisplay : '뽀모도로'}</span>
-          {running && <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />}
+          {timeDisplay}
         </button>
       ) : (
-        /* 3. 펼쳐진 타이머 카드 (좌측 그립 영역만 드래그, 우측 버튼 영역 완전 분리) */
-        <div className="w-[310px] sm:w-[330px] rounded-3xl bg-[#0b192c]/95 backdrop-blur-md text-white border border-slate-700 shadow-2xl overflow-hidden animate-rise">
-          <div className="px-4 py-3 bg-black/35 border-b border-white/10 flex items-center justify-between gap-2">
+        /* 3. 펼쳐진 타이머 카드: 상단 메뉴바는 항상 선명(opacity 1), 본문 배경/내용만 투명도 적용 */
+        <div
+          style={{
+            backgroundColor: `rgba(11, 25, 44, ${Math.max(0.25, bodyOpacity * 0.96)})`,
+          }}
+          className="w-[310px] sm:w-[330px] rounded-3xl backdrop-blur-md text-white border border-slate-700/80 shadow-2xl overflow-hidden animate-rise"
+        >
+          {/* 상단 메뉴바는 투명도와 무관하게 항상 선명하게 유지 */}
+          <div className="px-4 py-3 bg-[#0b192c] border-b border-white/15 flex items-center justify-between gap-2">
             {/* 좌측: 드래그 전용 핸들 */}
             <div
               onPointerDown={handlePointerDown}
@@ -324,9 +330,9 @@ export const PomodoroTimer: React.FC = () => {
             >
               <GripHorizontal className="w-4 h-4 text-slate-400" />
               <Timer className="w-4 h-4 text-amber-400" />
-              <span className="font-display font-bold text-sm">🍅 뽀모도로</span>
+              <span className="font-display font-bold text-sm">뽀모도로</span>
             </div>
-            {/* 우측: 클릭 전용 액션 버튼 (드래그 간섭 0%) */}
+            {/* 우측: 클릭 전용 액션 버튼 (항상 선명) */}
             <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
@@ -360,7 +366,10 @@ export const PomodoroTimer: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 space-y-3.5">
+          <div
+            style={{ opacity: bodyOpacity }}
+            className="p-4 space-y-3.5 transition-opacity duration-200"
+          >
             {/* 모드 선택 버튼 4개 */}
             <div className="grid grid-cols-4 gap-1.5 text-[11px]">
               {(Object.keys(MODE_CONFIG) as PomoMode[]).map((k) => (
