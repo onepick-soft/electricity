@@ -349,57 +349,89 @@ export const FormulaPage: React.FC = () => {
         </div>
       )}
 
-      {/* [모드 2] 플래시 암기 카드 */}
+      {/* [모드 2] 플래시 암기 카드 (1열 와이드 가독성 최적화) */}
       {viewMode === 'flashcard' && (
         <div className="space-y-4">
-          <p className="text-xs sm:text-sm text-slate-600">
-            카드를 클릭하면 뒷면의 정답 공식과 핵심 암기 팁이 뒤집혀 나타납니다!
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm text-slate-600">
+              카드를 클릭하면 뒷면의 정답 공식과 핵심 암기 팁이 뒤집혀 나타납니다!
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const allOpen: Record<string, boolean> = {};
+                  filteredFormulas.forEach((item) => {
+                    allOpen[item.id] = true;
+                  });
+                  setFlippedIds(allOpen);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
+              >
+                전체 정답 펼치기
+              </button>
+              <button
+                type="button"
+                onClick={() => setFlippedIds({})}
+                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
+              >
+                전체 질문으로 접기
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4">
             {filteredFormulas.map((f) => {
               const isFlipped = !!flippedIds[f.id];
               const mastered = masteredFormulaIds.includes(f.id);
+              const subObj = SUBJECTS.find((s) => s.id === f.subjectId);
 
               return (
                 <div
                   key={f.id}
                   onClick={() => setFlippedIds((p) => ({ ...p, [f.id]: !p[f.id] }))}
-                  className="rounded-3xl border-2 cursor-pointer transition hover:-translate-y-0.5 min-h-[220px] p-6 flex flex-col justify-between shadow-xs select-none bg-white border-slate-200"
+                  className="rounded-3xl border-2 cursor-pointer transition hover:-translate-y-0.5 min-h-[180px] p-6 sm:p-7 flex flex-col justify-between shadow-xs select-none bg-white border-slate-200"
                 >
                   {!isFlipped ? (
                     <>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono-tech font-bold px-2.5 py-0.5 rounded bg-slate-900 text-amber-300">
-                          FRONT · 질문
-                        </span>
-                        <span className="text-slate-400">클릭해서 공식 확인 ↻</span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-tech font-bold px-2.5 py-0.5 rounded bg-slate-900 text-amber-300">
+                            FRONT · 질문
+                          </span>
+                          <span className="font-semibold text-slate-500">{subObj?.shortName}</span>
+                          <span className="font-bold text-amber-700">{f.name}</span>
+                        </div>
+                        <span className="text-slate-400 font-semibold">클릭해서 정답 공식 확인 ↻</span>
                       </div>
-                      <div className="py-4">
-                        <div className="text-xs font-bold text-amber-700 mb-1">{f.name}</div>
-                        <p className="font-display text-lg font-bold text-slate-900 leading-snug">
+                      <div className="py-5">
+                        <p className="font-display text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
                           Q. {f.flashcardQuestion}
                         </p>
                       </div>
-                      <div className="text-xs text-slate-400 flex items-center justify-between">
-                        <span>머릿속으로 떠올린 뒤 카드를 눌러보세요</span>
+                      <div className="text-xs text-slate-400 flex items-center justify-between pt-2 border-t border-slate-100">
+                        <span>머릿속으로 공식을 떠올린 뒤 카드를 눌러 확인하세요</span>
                         {mastered && (
                           <span className="text-teal-700 font-bold">[암기완료 ✓]</span>
                         )}
                       </div>
                     </>
                   ) : (
-                    <div className="h-full flex flex-col justify-between bg-[#0b192c] text-white -m-6 p-6 rounded-3xl">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono-tech font-bold px-2.5 py-0.5 rounded bg-amber-500 text-slate-950">
-                          BACK · 정답 공식
-                        </span>
+                    <div className="h-full flex flex-col justify-between bg-[#0b192c] text-white -m-6 sm:-m-7 p-6 sm:p-7 rounded-3xl space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-tech font-bold px-2.5 py-0.5 rounded bg-amber-500 text-slate-950">
+                            BACK · 정답 공식
+                          </span>
+                          <span className="font-bold text-slate-200">{f.name}</span>
+                        </div>
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             toggleFormulaMastered(f.id);
                           }}
-                          className={`px-2.5 py-1 rounded text-xs font-bold cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
                             mastered
                               ? 'bg-teal-400 text-slate-950'
                               : 'bg-white/15 text-white hover:bg-white/25'
@@ -408,15 +440,22 @@ export const FormulaPage: React.FC = () => {
                           {mastered ? '✓ 암기완료됨' : '암기완료 표시하기'}
                         </button>
                       </div>
-                      <div className="py-3 space-y-2">
-                        <div className="font-mono-tech text-base sm:text-lg font-bold text-amber-300">
+
+                      <div className="p-4 rounded-2xl bg-white/5 border border-white/15 space-y-2">
+                        <div className="text-white">
+                          <MathFormula latex={f.latex} />
+                        </div>
+                        <div className="font-mono-tech text-sm sm:text-base font-bold text-amber-300 leading-relaxed text-center">
                           {f.flashcardAnswer}
                         </div>
-                        <p className="text-xs text-slate-300 leading-relaxed">
-                          주의: {f.commonMistake}
-                        </p>
                       </div>
-                      <div className="text-[11px] text-slate-400">다시 클릭하면 앞면 질문으로 돌아갑니다</div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
+                        <span>⚠️ 주의: {f.commonMistake}</span>
+                        <span className="text-[11px] text-slate-400 shrink-0">
+                          다시 클릭하면 앞면으로 돌아갑니다
+                        </span>
+                      </div>
                     </div>
                   )}
                 </div>
