@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { BookOpen, ExternalLink, Lightbulb, Sparkles, X } from 'lucide-react';
 import { GLOSSARY_TERMS, GlossaryTerm } from '../data/glossary';
@@ -101,72 +102,75 @@ export const TermText: React.FC<TermTextProps> = ({ text, className = '' }) => {
         )}
       </span>
 
-      {/* 위키 스타일 플로팅 툴팁 팝오버 */}
-      {activeTerm && anchorRect && (
-        <div
-          ref={popupRef}
-          style={{ top: anchorRect.top, left: anchorRect.left }}
-          className="fixed z-50 w-[min(350px,calc(100vw-24px))] rounded-2xl bg-[#0b192c] text-white border border-amber-400/50 shadow-2xl p-4 space-y-3 animate-rise text-left"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                <span className="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950">
-                  노베이스 용어 위키
-                </span>
-                <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-white/10 text-teal-300">
-                  {activeTerm.category}
-                </span>
-              </div>
-              <div className="font-display font-bold text-base text-white flex flex-wrap items-center gap-2">
-                <span>{activeTerm.term}</span>
-                {activeTerm.symbolAndUnit && (
-                  <span className="font-mono-tech text-xs text-amber-300 font-semibold">
-                    {activeTerm.symbolAndUnit}
+      {/* 위키 스타일 플로팅 툴팁 팝오버 (Portal로 document.body에 직접 렌더링해 overflow-hidden·transform 잘림 완전 방지) */}
+      {activeTerm &&
+        anchorRect &&
+        createPortal(
+          <div
+            ref={popupRef}
+            style={{ top: anchorRect.top, left: anchorRect.left }}
+            className="fixed z-[9999] w-[min(350px,calc(100vw-24px))] rounded-2xl bg-[#0b192c] text-white border border-amber-400/50 shadow-2xl p-4 space-y-3 animate-rise text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span className="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950">
+                    노베이스 용어 위키
                   </span>
-                )}
+                  <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-white/10 text-teal-300">
+                    {activeTerm.category}
+                  </span>
+                </div>
+                <div className="font-display font-bold text-base text-white flex flex-wrap items-center gap-2">
+                  <span>{activeTerm.term}</span>
+                  {activeTerm.symbolAndUnit && (
+                    <span className="font-mono-tech text-xs text-amber-300 font-semibold">
+                      {activeTerm.symbolAndUnit}
+                    </span>
+                  )}
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setActiveTerm(null)}
+                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 cursor-pointer"
+                aria-label="닫기"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setActiveTerm(null)}
-              className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 cursor-pointer"
-              aria-label="닫기"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
 
-          <p className="text-xs sm:text-sm text-slate-100 leading-relaxed font-medium">
-            {activeTerm.oneLineEasy}
-          </p>
+            <p className="text-xs sm:text-sm text-slate-100 leading-relaxed font-medium">
+              {activeTerm.oneLineEasy}
+            </p>
 
-          <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-amber-200 flex items-start gap-1.5 leading-relaxed">
-            <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
-            <span>{activeTerm.analogy}</span>
-          </div>
+            <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-amber-200 flex items-start gap-1.5 leading-relaxed">
+              <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+              <span>{activeTerm.analogy}</span>
+            </div>
 
-          <div className="text-[11px] text-teal-200 flex items-start gap-1.5 leading-relaxed">
-            <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5 text-teal-400" />
-            <span>시험 팁: {activeTerm.examTip}</span>
-          </div>
+            <div className="text-[11px] text-teal-200 flex items-start gap-1.5 leading-relaxed">
+              <Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5 text-teal-400" />
+              <span>시험 팁: {activeTerm.examTip}</span>
+            </div>
 
-          <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-            <span className="text-[10px] text-slate-400 flex items-center gap-1">
-              <BookOpen className="w-3 h-3" /> 점선 밑줄 용어를 누르면 바로 설명이 열립니다
-            </span>
-            <Link
-              to={`/glossary?term=${activeTerm.id}`}
-              onClick={() => setActiveTerm(null)}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 hover:underline shrink-0"
-            >
-              <span>전체 사전</span>
-              <ExternalLink className="w-3 h-3" />
-            </Link>
-          </div>
-        </div>
-      )}
+            <div className="pt-2 border-t border-white/10 flex items-center justify-between">
+              <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                <BookOpen className="w-3 h-3" /> 점선 밑줄 용어를 누르면 바로 설명이 열립니다
+              </span>
+              <Link
+                to={`/glossary?term=${activeTerm.id}`}
+                onClick={() => setActiveTerm(null)}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 hover:underline shrink-0"
+              >
+                <span>전체 사전</span>
+                <ExternalLink className="w-3 h-3" />
+              </Link>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 };
