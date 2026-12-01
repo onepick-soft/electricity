@@ -82,8 +82,8 @@ export const FormulaPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* 상단 이전 페이지 돌아가기 바 */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* 상단 고정(sticky) 이전 페이지 돌아가기 바 */}
+      <div className="sticky top-[72px] z-30 flex items-center">
         <button
           type="button"
           onClick={() => {
@@ -93,9 +93,9 @@ export const FormulaPage: React.FC = () => {
               navigate('/dashboard');
             }
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-900 font-bold text-xs sm:text-sm shadow-2xs transition cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0b192c]/95 hover:bg-slate-800 backdrop-blur-md border border-amber-400/50 text-amber-300 font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4 text-amber-600" />
+          <ArrowLeft className="w-4 h-4 text-amber-400" />
           <span>
             {fromLabel ? `이전 강의로 돌아가기 (${fromLabel})` : '이전 페이지로 돌아가기'}
           </span>
