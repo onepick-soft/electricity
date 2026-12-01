@@ -331,7 +331,7 @@ export const PREREQUISITE_LESSONS: Lesson[] = [
     analogyTitle: '손가락으로 가리는 마법의 삼각형',
     analogyBody:
       '삼각형 위층에 V, 아래층 왼쪽에 I, 오른쪽에 R을 적어보세요. 구하고 싶은 글자를 손가락으로 가리면 공식이 그대로 보입니다! V를 가리면 I×R, I를 가리면 V/R, R을 가리면 V/I가 됩니다.',
-    visualizer: 'none',
+    visualizer: 'magic-triangle',
     diagramCaption: '[위: V] / [아래: I | R] → 구할 문자를 손으로 가리면 남은 위치가 곧 공식!',
     coreConcepts: [
       {

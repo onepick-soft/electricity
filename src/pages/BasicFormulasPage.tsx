@@ -6,7 +6,6 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Hand,
   HelpCircle,
   Lightbulb,
   Sparkles,
@@ -15,131 +14,11 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
-import { BASIC_FORMULA_GUIDES, BasicFormulaGuide } from '../data/basicFormulas';
+import { BASIC_FORMULA_GUIDES } from '../data/basicFormulas';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula } from '../components/MathFormula';
+import { MagicTriangleSvg } from '../components/MagicTriangleSvg';
 import { useScrollHide } from '../hooks/useScrollDirection';
-
-// 인터랙티브 '손가락으로 가리는 마법의 삼각형' 컴포넌트
-const MagicTriangle: React.FC<{
-  triangle: NonNullable<BasicFormulaGuide['triangle']>;
-}> = ({ triangle }) => {
-  const [covered, setCovered] = useState<'top' | 'left' | 'right'>('left');
-
-  const getDerived = () => {
-    if (covered === 'top') {
-      return {
-        target: `${triangle.top.label}(${triangle.top.symbol})`,
-        expr: `${triangle.top.symbol} = ${triangle.bottomLeft.symbol} × ${triangle.bottomRight.symbol}`,
-        desc: `위층 ${triangle.top.symbol}를 가리면 아래층 둘이 나란히 있으므로 곱합니다(×)!`,
-      };
-    }
-    if (covered === 'left') {
-      return {
-        target: `${triangle.bottomLeft.label}(${triangle.bottomLeft.symbol})`,
-        expr: `${triangle.bottomLeft.symbol} = ${triangle.top.symbol} ÷ ${triangle.bottomRight.symbol}`,
-        desc: `아래 왼쪽 ${triangle.bottomLeft.symbol}를 가리면 ${triangle.top.symbol}가 위, ${triangle.bottomRight.symbol}가 아래에 있으므로 나눕니다(÷)!`,
-      };
-    }
-    return {
-      target: `${triangle.bottomRight.label}(${triangle.bottomRight.symbol})`,
-      expr: `${triangle.bottomRight.symbol} = ${triangle.top.symbol} ÷ ${triangle.bottomLeft.symbol}`,
-      desc: `아래 오른쪽 ${triangle.bottomRight.symbol}를 가리면 ${triangle.top.symbol}가 위, ${triangle.bottomLeft.symbol}가 아래에 있으므로 나눕니다(÷)!`,
-    };
-  };
-
-  const derived = getDerived();
-
-  return (
-    <div className="rounded-2xl bg-[#0b192c] text-white p-5 border border-slate-700 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-mono-tech font-bold text-amber-300 flex items-center gap-1.5">
-          <Hand className="w-4 h-4" />
-          손가락으로 가리는 마법의 삼각형 (구할 글자를 눌러 가려보세요!)
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        {/* 클릭 가능한 삼각형 */}
-        <div className="md:col-span-5 flex flex-col items-center">
-          <div className="w-56 space-y-1.5">
-            {/* 꼭대기 */}
-            <button
-              type="button"
-              onClick={() => setCovered('top')}
-              className={`w-full py-3 rounded-t-3xl rounded-b-lg border-2 font-display transition flex flex-col items-center justify-center cursor-pointer ${
-                covered === 'top'
-                  ? 'bg-amber-500 text-slate-950 border-amber-300 shadow-md scale-[1.02]'
-                  : 'bg-white/10 hover:bg-white/15 text-white border-white/20'
-              }`}
-            >
-              <span className="text-xl font-bold flex items-center gap-1">
-                {covered === 'top' && <span className="text-base">🖐️</span>}
-                {triangle.top.symbol}
-              </span>
-              <span className="text-[11px] opacity-85">
-                {triangle.top.label} [{triangle.top.unit}]
-              </span>
-            </button>
-
-            <div className="text-center text-[10px] font-mono-tech text-slate-400 tracking-widest">
-              ──── 나누기 (÷) 선 ────
-            </div>
-
-            {/* 아래층 좌/우 */}
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                onClick={() => setCovered('left')}
-                className={`py-3 rounded-bl-2xl rounded-lg border-2 font-display transition flex flex-col items-center justify-center cursor-pointer ${
-                  covered === 'left'
-                    ? 'bg-amber-500 text-slate-950 border-amber-300 shadow-md scale-[1.02]'
-                    : 'bg-white/10 hover:bg-white/15 text-white border-white/20'
-                }`}
-              >
-                <span className="text-xl font-bold flex items-center gap-1">
-                  {covered === 'left' && <span className="text-base">🖐️</span>}
-                  {triangle.bottomLeft.symbol}
-                </span>
-                <span className="text-[11px] opacity-85">{triangle.bottomLeft.label}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCovered('right')}
-                className={`py-3 rounded-br-2xl rounded-lg border-2 font-display transition flex flex-col items-center justify-center cursor-pointer ${
-                  covered === 'right'
-                    ? 'bg-amber-500 text-slate-950 border-amber-300 shadow-md scale-[1.02]'
-                    : 'bg-white/10 hover:bg-white/15 text-white border-white/20'
-                }`}
-              >
-                <span className="text-xl font-bold flex items-center gap-1">
-                  {covered === 'right' && <span className="text-base">🖐️</span>}
-                  {triangle.bottomRight.symbol}
-                </span>
-                <span className="text-[11px] opacity-85">{triangle.bottomRight.label}</span>
-              </button>
-            </div>
-            <div className="text-center text-[10px] font-mono-tech text-slate-400">
-              ▲ 옆끼리는 곱하기 (×) ▲
-            </div>
-          </div>
-        </div>
-
-        {/* 도출된 공식 설명 */}
-        <div className="md:col-span-7 p-4 rounded-xl bg-white/5 border border-white/15 space-y-2">
-          <div className="text-xs text-teal-300 font-bold">
-            구하려는 값: {derived.target}
-          </div>
-          <div className="font-mono-tech text-2xl sm:text-3xl font-bold text-amber-300">
-            {derived.expr}
-          </div>
-          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{derived.desc}</p>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 export const BasicFormulasPage: React.FC = () => {
   const navigate = useNavigate();
@@ -308,7 +187,7 @@ export const BasicFormulasPage: React.FC = () => {
           </div>
 
           {/* 2. 손가락으로 가리는 마법의 삼각형 (해당 공식인 경우) */}
-          {activeGuide.triangle && <MagicTriangle triangle={activeGuide.triangle} />}
+          {activeGuide.triangle && <MagicTriangleSvg triangle={activeGuide.triangle} />}
 
           {/* 3. 상황별 변형식 3종 세트 */}
           <section className="space-y-3">

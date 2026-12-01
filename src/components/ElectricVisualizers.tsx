@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Activity, AlertTriangle, CheckCircle2, RefreshCw, ShieldCheck, Sliders, Zap } from 'lucide-react';
 import { VisualizerType } from '../types';
+import { MagicTriangleSvg } from './MagicTriangleSvg';
 
 interface ElectricVisualizerProps {
   type: VisualizerType;
@@ -48,6 +49,19 @@ export const ElectricVisualizer: React.FC<ElectricVisualizerProps> = ({ type, ca
         <span>{caption}</span>
       </div>
     ) : null;
+  }
+
+  if (type === 'magic-triangle') {
+    return (
+      <MagicTriangleSvg
+        triangle={{
+          top: { symbol: 'V', label: '전압', unit: 'V (볼트)' },
+          bottomLeft: { symbol: 'I', label: '전류', unit: 'A (암페어)' },
+          bottomRight: { symbol: 'R', label: '저항', unit: 'Ω (옴)' },
+        }}
+        title="공식 하나만 외워서 3가지로 돌려쓰는 황금 삼각형 도형 (V = I × R)"
+      />
+    );
   }
 
   // ========== 1. 옴의 법칙 & 수압 비유 ==========
