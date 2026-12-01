@@ -390,7 +390,11 @@ export const FormulaPage: React.FC = () => {
                 <div
                   key={f.id}
                   onClick={() => setFlippedIds((p) => ({ ...p, [f.id]: !p[f.id] }))}
-                  className="rounded-3xl border-2 cursor-pointer transition hover:-translate-y-0.5 min-h-[180px] p-6 sm:p-7 flex flex-col justify-between shadow-xs select-none bg-white border-slate-200"
+                  className={`rounded-3xl border-2 cursor-pointer transition hover:-translate-y-0.5 min-h-[180px] p-6 sm:p-7 flex flex-col justify-between shadow-xs select-none ${
+                    isFlipped
+                      ? 'bg-[#0b192c] text-white border-slate-800 space-y-4'
+                      : 'bg-white text-slate-900 border-slate-200'
+                  }`}
                 >
                   {!isFlipped ? (
                     <>
@@ -417,7 +421,7 @@ export const FormulaPage: React.FC = () => {
                       </div>
                     </>
                   ) : (
-                    <div className="h-full flex flex-col justify-between bg-[#0b192c] text-white -m-6 sm:-m-7 p-6 sm:p-7 rounded-3xl space-y-4">
+                    <>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="flex items-center gap-2">
                           <span className="font-mono-tech font-bold px-2.5 py-0.5 rounded bg-amber-500 text-slate-950">
@@ -441,7 +445,7 @@ export const FormulaPage: React.FC = () => {
                         </button>
                       </div>
 
-                      <div className="p-4 rounded-2xl bg-white/5 border border-white/15 space-y-2">
+                      <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/15 space-y-2.5">
                         <div className="text-white">
                           <MathFormula latex={f.latex} />
                         </div>
@@ -450,13 +454,13 @@ export const FormulaPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 pt-1">
-                        <span>⚠️ 주의: {f.commonMistake}</span>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300 pt-2 border-t border-white/10">
+                        <span className="leading-relaxed">⚠️ 주의: {f.commonMistake}</span>
                         <span className="text-[11px] text-slate-400 shrink-0">
                           다시 클릭하면 앞면으로 돌아갑니다
                         </span>
                       </div>
-                    </div>
+                    </>
                   )}
                 </div>
               );
