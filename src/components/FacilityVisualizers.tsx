@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, ShieldCheck, Wrench, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, ArrowRight, CheckCircle2, ShieldCheck, Wrench, Zap } from 'lucide-react';
 
 // 1. KEC 배선 도체 색상 식별 (실물 CSS 전선 막대 + 구리 심선) + 필수 공구 4종 (fac-1)
 export const KecWireColorsVisualizer: React.FC = () => {
@@ -147,6 +148,20 @@ export const KecWireColorsVisualizer: React.FC = () => {
             ))}
           </div>
         </div>
+
+        {/* 3로 스위치 시각 설명 바로가기 배너 */}
+        <Link
+          to="/start/three-way-switch"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 px-4 py-3 transition"
+        >
+          <div className="text-xs sm:text-sm font-bold text-sky-200">
+            💡 계단 위·아래에서 전등 1개 켜고 끄는 <strong className="text-amber-300">&lsquo;3로 스위치&rsquo;</strong>가 헷갈리나요?
+          </div>
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 shrink-0">
+            <span>눌러보는 시각 설명 보기</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+        </Link>
       </div>
     </div>
   );

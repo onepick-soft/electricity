@@ -143,6 +143,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       items: [
         { to: '/start/waterwheel', label: '물탱크 · 물레방아 (V·A·W)', badge: '핵심', icon: Droplets },
         { to: '/start/symbol-unit', label: '4대 요소 · 기호 vs 단위', badge: '암기표', icon: Tag },
+        { to: '/start/three-way-switch', label: '3로 스위치 · 계단 전등', badge: '시각', icon: Sparkles },
         { to: '/start/basic-terms', label: '전기 입문 · 물 비유 용어', badge: '필수0', icon: BookOpen },
         { to: '/start/math-basics', label: '기초 수학 (8단원)', badge: '필수1', icon: Calculator },
         { to: '/start/electricity-basics', label: '전기 기초 (8단원)', badge: '필수2', icon: Zap },
@@ -255,7 +256,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           >
             <PlayCircle className="w-4 h-4 shrink-0" />
             <span>이어하기</span>
-            <span className="hidden xl:inline text-xs font-semibold text-slate-900/80 max-w-[140px] truncate">
+            <span className="hidden xl:inline text-xs font-semibold text-slate-900/80 max-w-35 truncate">
               · {lastLesson.chapterTitle}
             </span>
           </button>
