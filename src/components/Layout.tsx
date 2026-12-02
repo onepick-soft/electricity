@@ -140,7 +140,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     {
       groupLabel: 'STEP 1 · 노베이스 선행 과정',
       items: [
-        { to: '/start/basic-terms', label: '전기 입문 · 물 비유 용어', badge: '필수0', icon: Droplets },
+        { to: '/start/waterwheel', label: '물탱크 · 물레방아 (V·A·W)', badge: '핵심', icon: Droplets },
+        { to: '/start/basic-terms', label: '전기 입문 · 물 비유 용어', badge: '필수0', icon: BookOpen },
         { to: '/start/math-basics', label: '기초 수학 (8단원)', badge: '필수1', icon: Calculator },
         { to: '/start/electricity-basics', label: '전기 기초 (8단원)', badge: '필수2', icon: Zap },
         { to: '/glossary', label: '노베이스 용어 사전', badge: 'ㄱ~ㅎ', icon: BookA },

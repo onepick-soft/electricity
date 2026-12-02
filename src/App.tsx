@@ -5,6 +5,7 @@ import { Layout } from './components/Layout';
 import { LandingPage } from './pages/LandingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CourseStudyPage } from './pages/CourseStudyPage';
+import { WaterwheelGuidePage } from './pages/WaterwheelGuidePage';
 import { BasicTermsPage } from './pages/BasicTermsPage';
 import { BasicFormulasPage } from './pages/BasicFormulasPage';
 import { FormulaPage } from './pages/FormulaPage';
@@ -24,6 +25,7 @@ export const App: React.FC = () => {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/start/waterwheel" element={<WaterwheelGuidePage />} />
             <Route path="/start/basic-terms" element={<BasicTermsPage />} />
             <Route path="/start/math-basics" element={<CourseStudyPage subjectId="math-basics" />} />
             <Route
