@@ -38,7 +38,7 @@ export const KecWireColorsVisualizer: React.FC = () => {
       role: '누전 시 땅으로 빼주는 안전 접지선',
       cssStyle: {
         background:
-          'repeating-linear-gradient(45deg, #16a34a 0px, #16a34a 14px, #facc15 14px, #facc15 28px)',
+          'linear-gradient(180deg, #16a34a 0%, #15803d 30%, #facc15 34%, #fde047 50%, #eab308 66%, #15803d 70%, #14532d 100%)',
       },
       badge: 'bg-emerald-700 text-yellow-200 border-yellow-400',
     },
