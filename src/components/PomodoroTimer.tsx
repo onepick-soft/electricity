@@ -386,8 +386,8 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
 
   const bodyOpacity = opacityLevel / 100;
 
-  // 닫기 상태이고 진행 중이 아닐 때는 화면에서 완전히 숨김
-  if (!visible && !running) {
+  // 닫기 상태(미실행) 또는 '창 숨기고 시간 끝날 때만 알람 받기' 모드일 때는 화면에 아무것도 띄우지 않음
+  if ((!visible && !running) || (stealthAlarmOnly && !expanded)) {
     return null;
   }
 
@@ -397,25 +397,8 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
       style={positionStyle}
       className="fixed z-40 touch-none select-none"
     >
-      {/* 1. 알람만 받기 초미니 숨김 모드 */}
-      {stealthAlarmOnly && !expanded ? (
-        <button
-          type="button"
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onClick={() => {
-            if (dragRef.current.moved) return;
-            openExpanded();
-          }}
-          style={{ opacity: bodyOpacity }}
-          title="알람 대기 중 (드래그 이동 / 클릭해서 열기)"
-          className="px-3 py-1.5 rounded-full bg-[#0b192c]/80 hover:bg-[#0b192c] text-slate-200 border border-slate-600 shadow-md text-[11px] font-mono-tech font-bold cursor-grab active:cursor-grabbing transition-opacity"
-        >
-          알람 대기
-        </button>
-      ) : !expanded ? (
-        /* 2. 최소화 상태: 토마토·깜빡임 없이 깔끔하게 숫자만 표시 */
+      {!expanded ? (
+        /* 최소화 상태: 토마토·깜빡임 없이 깔끔하게 숫자만 모서리에 표시 */
         <button
           type="button"
           onPointerDown={handlePointerDown}
@@ -604,7 +587,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
                 if (!running) setRunning(true);
                 snapCurrentToNearestCorner();
                 setStealthAlarmOnly(true);
-                onVisibleChange(true);
+                onVisibleChange(false);
                 onExpandedChange(false);
               }}
               className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-teal-300 flex items-center justify-center gap-1.5 transition cursor-pointer"
