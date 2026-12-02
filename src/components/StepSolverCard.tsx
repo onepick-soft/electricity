@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, ChevronRight, Eye, Layers, Sparkles } from 'lucide-react';
 import { StepCalculation } from '../types';
 import { TermText } from './TermText';
@@ -14,7 +14,13 @@ export const StepSolverCard: React.FC<StepSolverCardProps> = ({
   badgeLabel = '노베이스 6단계 계산 가이드',
 }) => {
   const [stepMode, setStepMode] = useState<'all' | 'interactive'>('interactive');
-  const [visibleCount, setVisibleCount] = useState<number>(2);
+  const [visibleCount, setVisibleCount] = useState<number>(0);
+
+  // 다른 단원이나 다른 예제로 이동할 때 이전 풀이 펼침 상태가 남아있지 않도록 초기화
+  useEffect(() => {
+    setStepMode('interactive');
+    setVisibleCount(0);
+  }, [data.problemTitle]);
 
   const shownSteps = stepMode === 'all' ? data.steps : data.steps.slice(0, visibleCount);
   const isAllRevealed = stepMode === 'all' || visibleCount >= data.steps.length;
@@ -37,7 +43,7 @@ export const StepSolverCard: React.FC<StepSolverCardProps> = ({
             type="button"
             onClick={() => {
               setStepMode('interactive');
-              setVisibleCount(2);
+              setVisibleCount(0);
             }}
             className={`px-3 py-1.5 rounded-md font-semibold transition cursor-pointer ${
               stepMode === 'interactive'
@@ -98,8 +104,9 @@ export const StepSolverCard: React.FC<StepSolverCardProps> = ({
             className="w-full py-3 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border-2 border-dashed border-amber-400 text-amber-950 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
           >
             <span>
-              다음 단계 확인하기 ({visibleCount}/{data.steps.length} 단계 진행 중 · 다음:{' '}
-              {data.steps[visibleCount]?.stepLabel})
+              {visibleCount === 0
+                ? `1단계 풀이 열어보기 (0/${data.steps.length} · 첫 단계: ${data.steps[0]?.stepLabel})`
+                : `다음 단계 확인하기 (${visibleCount}/${data.steps.length} 단계 진행 중 · 다음: ${data.steps[visibleCount]?.stepLabel})`}
             </span>
             <ChevronRight className="w-4 h-4" />
           </button>
