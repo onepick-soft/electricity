@@ -23,6 +23,7 @@ export interface Subject {
 
 export interface StepCalculation {
   problemTitle: string;
+  visualAid?: 'three-way-switch';
   steps: {
     stepNum: number;
     stepLabel: string; // 1. 문제 이해, 2. 공식 선택, 3. 문자 정리, 4. 숫자 대입, 5. 계산, 6. 단위 확인

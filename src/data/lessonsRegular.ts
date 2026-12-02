@@ -928,6 +928,7 @@ export const REGULAR_LESSONS: Lesson[] = [
     ],
     guidedExample: {
       problemTitle: '2층 계단 아래층과 위층 두 곳에서 복도 전등 1개를 자유롭게 점멸(켜고 끄기)하려고 할 때 필요한 스위치는 무엇인가?',
+      visualAid: 'three-way-switch',
       steps: [
         { stepNum: 1, stepLabel: '문제 이해', content: '2개소에서 1개의 전등을 제어하는 계단·복도용 점멸기 구성을 묻는 문제입니다.' },
         { stepNum: 2, stepLabel: '공식 선택', content: '2개소 점멸 규칙 = 3로 스위치 2개 사용 (3개소 이상이면 양 끝에 3로 2개 + 중간에 4로 스위치 추가).' },
