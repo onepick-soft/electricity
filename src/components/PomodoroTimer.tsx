@@ -55,9 +55,27 @@ function playGentleChime() {
   }
 }
 
-export const PomodoroTimer: React.FC = () => {
+export interface PomodoroStatus {
+  running: boolean;
+  timeDisplay: string;
+}
+
+interface PomodoroTimerProps {
+  visible: boolean;
+  expanded: boolean;
+  onVisibleChange: (visible: boolean) => void;
+  onExpandedChange: (expanded: boolean) => void;
+  onStatusChange?: (status: PomodoroStatus) => void;
+}
+
+export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
+  visible,
+  expanded,
+  onVisibleChange,
+  onExpandedChange,
+  onStatusChange,
+}) => {
   const { addStudyMinutes } = useStudy();
-  const [expanded, setExpanded] = useState(false);
   const [stealthAlarmOnly, setStealthAlarmOnly] = useState(false); // 시간 다 됐을 때만 알람 받기 모드
   const [opacityLevel, setOpacityLevel] = useState<100 | 65 | 35>(100); // 투명도 3단계
   const [mode, setMode] = useState<PomoMode>('focus25');
@@ -120,6 +138,13 @@ export const PomodoroTimer: React.FC = () => {
   // 타이머 펼칠 때 화면 밖으로 잘리지 않도록 위치 자동 보정
   const openExpanded = () => {
     setStealthAlarmOnly(false);
+    onVisibleChange(true);
+    onExpandedChange(true);
+  };
+
+  useEffect(() => {
+    if (!expanded) return;
+    setStealthAlarmOnly(false);
     setPos((prev) => {
       if (!prev) return null;
       return {
@@ -127,7 +152,15 @@ export const PomodoroTimer: React.FC = () => {
         y: Math.max(8, Math.min(window.innerHeight - 430, prev.y)),
       };
     });
-    setExpanded(true);
+  }, [expanded]);
+
+  // 닫기(X) 버튼: 진행 중이면 숫자만 보이게 접기, 진행 중이 아니면 화면에서 완전히 숨김
+  const handleClose = () => {
+    onExpandedChange(false);
+    if (!running) {
+      setStealthAlarmOnly(false);
+      onVisibleChange(false);
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -194,6 +227,10 @@ export const PomodoroTimer: React.FC = () => {
   const timeDisplay = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 
   useEffect(() => {
+    onStatusChange?.({ running, timeDisplay });
+  }, [running, timeDisplay, onStatusChange]);
+
+  useEffect(() => {
     const defaultTitle = '전기기능사 합격 연구소 | 완전 노베이스 필기 합격 플랫폼';
     if (running) {
       document.title = `🍅 ${timeDisplay} · ${cfg.shortLabel} | 전기기능사 합격 연구소`;
@@ -210,7 +247,8 @@ export const PomodoroTimer: React.FC = () => {
     if (remainingSec === 0 && running) {
       setRunning(false);
       setStealthAlarmOnly(false);
-      setExpanded(true);
+      onVisibleChange(true);
+      onExpandedChange(true);
       if (soundRef.current) playGentleChime();
 
       const msg = cfg.isFocus
@@ -231,7 +269,7 @@ export const PomodoroTimer: React.FC = () => {
         }
       }
     }
-  }, [remainingSec, running, cfg, addStudyMinutes]);
+  }, [remainingSec, running, cfg, addStudyMinutes, onVisibleChange, onExpandedChange]);
 
   const requestDesktopAlarm = () => {
     if ('Notification' in window && Notification.permission === 'default') {
@@ -265,6 +303,11 @@ export const PomodoroTimer: React.FC = () => {
     : { right: 16, bottom: 16 };
 
   const bodyOpacity = opacityLevel / 100;
+
+  // 닫기 상태이고 진행 중이 아닐 때는 화면에서 완전히 숨김
+  if (!visible && !running) {
+    return null;
+  }
 
   return (
     <div
@@ -357,8 +400,8 @@ export const PomodoroTimer: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setExpanded(false)}
-                title="작게 접기"
+                onClick={handleClose}
+                title={running ? '숫자만 보이게 접기' : '타이머 닫기'}
                 className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -478,7 +521,8 @@ export const PomodoroTimer: React.FC = () => {
                 requestDesktopAlarm();
                 if (!running) setRunning(true);
                 setStealthAlarmOnly(true);
-                setExpanded(false);
+                onVisibleChange(true);
+                onExpandedChange(false);
               }}
               className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-teal-300 flex items-center justify-center gap-1.5 transition cursor-pointer"
             >

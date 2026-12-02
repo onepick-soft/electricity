@@ -23,13 +23,14 @@ import {
   ShieldAlert,
   Sparkles,
   Star,
+  Timer,
   Wrench,
   X,
   Zap,
 } from 'lucide-react';
 import { useStudy } from '../context/StudyContext';
 import { CloudSyncModal } from './CloudSyncModal';
-import { PomodoroTimer } from './PomodoroTimer';
+import { PomodoroStatus, PomodoroTimer } from './PomodoroTimer';
 import { useScrollHide } from '../hooks/useScrollDirection';
 
 interface NavGroup {
@@ -45,9 +46,28 @@ interface NavGroup {
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [pomoVisible, setPomoVisible] = useState(false);
+  const [pomoExpanded, setPomoExpanded] = useState(false);
+  const [pomoStatus, setPomoStatus] = useState<PomodoroStatus>({
+    running: false,
+    timeDisplay: '25:00',
+  });
   const hideOnScroll = useScrollHide(80);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const handleTogglePomodoro = (closeDrawer = false) => {
+    if (!pomoVisible || !pomoExpanded) {
+      setPomoVisible(true);
+      setPomoExpanded(true);
+    } else {
+      setPomoExpanded(false);
+      if (!pomoStatus.running) {
+        setPomoVisible(false);
+      }
+    }
+    if (closeDrawer) setMobileOpen(false);
+  };
   const {
     publishedLessons,
     progress,
@@ -238,9 +258,55 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* 본문 레이아웃 (좌측 도면형 사이드바 + 우측 메인 영역) */}
       <div className="flex-1 max-w-7xl w-full mx-auto flex">
         {/* 데스크톱 사이드바 */}
-        <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200/90 bg-white/80 px-3.5 py-6">
-          <div className="sticky top-22 space-y-5">
-            {navGroups.map((group) => (
+        <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200/90 bg-white/80 px-3.5 py-4">
+          <div
+            className={`sticky transition-all duration-300 flex flex-col ${
+              hideOnScroll
+                ? 'top-3 max-h-[calc(100vh-1.5rem)]'
+                : 'top-20 max-h-[calc(100vh-5.5rem)]'
+            }`}
+          >
+            {/* 상단 항시 고정: 뽀모도로 타이머 버튼 */}
+            <div className="shrink-0 pb-3 mb-3 border-b border-slate-200/80">
+              <button
+                type="button"
+                onClick={() => handleTogglePomodoro(false)}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer ${
+                  pomoStatus.running
+                    ? 'bg-[#0b192c] text-amber-300 border-amber-400/60 shadow-xs'
+                    : pomoVisible && pomoExpanded
+                      ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-xs'
+                      : 'bg-amber-50 hover:bg-amber-100 text-slate-900 border-amber-200'
+                }`}
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <Timer
+                    className={`w-4 h-4 shrink-0 ${
+                      pomoStatus.running
+                        ? 'text-amber-400'
+                        : pomoVisible && pomoExpanded
+                          ? 'text-slate-950'
+                          : 'text-amber-600'
+                    }`}
+                  />
+                  <span className="truncate">뽀모도로 타이머</span>
+                </span>
+                <span
+                  className={`text-[11px] font-mono-tech px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                    pomoStatus.running
+                      ? 'bg-amber-500 text-slate-950'
+                      : pomoVisible && pomoExpanded
+                        ? 'bg-slate-950/15 text-slate-950'
+                        : 'bg-white text-amber-700 border border-amber-200'
+                  }`}
+                >
+                  {pomoStatus.running ? pomoStatus.timeDisplay : pomoVisible && pomoExpanded ? '열림' : '열기'}
+                </span>
+              </button>
+            </div>
+
+            <div className="overflow-y-auto space-y-5 pr-0.5 pb-4">
+              {navGroups.map((group) => (
               <div key={group.groupLabel}>
                 <div className="px-2.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   {group.groupLabel}
@@ -313,27 +379,69 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 <span>{overallPct}%</span>
               </div>
             </div>
+            </div>
           </div>
         </aside>
 
-        {/* 모바일 드로어 메뉴 */}
+        {/* 모바일 드로어 메뉴 (좌측 슬라이딩) */}
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
             <div
               className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
               onClick={() => setMobileOpen(false)}
             />
-            <div className="relative w-72 max-w-[85vw] bg-white h-full overflow-y-auto p-4 space-y-5 shadow-2xl">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-                <span className="font-display font-bold text-slate-900">전체 학습 메뉴</span>
+            <div className="relative w-72 max-w-[85vw] bg-white h-full flex flex-col shadow-2xl">
+              {/* 좌측 슬라이딩 메뉴 상단 항시 고정 영역 */}
+              <div className="shrink-0 bg-white px-4 pt-4 pb-3 border-b border-slate-200 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-display font-bold text-slate-900">전체 학습 메뉴</span>
+                  <button
+                    type="button"
+                    onClick={() => setMobileOpen(false)}
+                    className="p-1.5 rounded-lg bg-slate-100 text-slate-600 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => setMobileOpen(false)}
-                  className="p-1.5 rounded-lg bg-slate-100 text-slate-600"
+                  onClick={() => handleTogglePomodoro(true)}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer ${
+                    pomoStatus.running
+                      ? 'bg-[#0b192c] text-amber-300 border-amber-400/60 shadow-xs'
+                      : pomoVisible && pomoExpanded
+                        ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-xs'
+                        : 'bg-amber-50 hover:bg-amber-100 text-slate-900 border-amber-200'
+                  }`}
                 >
-                  <X className="w-4 h-4" />
+                  <span className="flex items-center gap-2 truncate">
+                    <Timer
+                      className={`w-4 h-4 shrink-0 ${
+                        pomoStatus.running
+                          ? 'text-amber-400'
+                          : pomoVisible && pomoExpanded
+                            ? 'text-slate-950'
+                            : 'text-amber-600'
+                      }`}
+                    />
+                    <span className="truncate">뽀모도로 타이머</span>
+                  </span>
+                  <span
+                    className={`text-[11px] font-mono-tech px-1.5 py-0.5 rounded font-bold shrink-0 ${
+                      pomoStatus.running
+                        ? 'bg-amber-500 text-slate-950'
+                        : pomoVisible && pomoExpanded
+                          ? 'bg-slate-950/15 text-slate-950'
+                          : 'bg-white text-amber-700 border border-amber-200'
+                    }`}
+                  >
+                    {pomoStatus.running ? pomoStatus.timeDisplay : pomoVisible && pomoExpanded ? '열림' : '열기'}
+                  </span>
                 </button>
               </div>
+
+              <div className="flex-1 overflow-y-auto p-4 space-y-5">
               {navGroups.map((group) => (
                 <div key={group.groupLabel}>
                   <div className="px-2 mb-1 text-[11px] font-bold uppercase text-slate-400">
@@ -367,6 +475,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   </div>
                 </div>
               ))}
+              </div>
             </div>
           </div>
         )}
@@ -414,7 +523,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
       </footer>
       <CloudSyncModal open={syncModalOpen} onClose={() => setSyncModalOpen(false)} />
-      <PomodoroTimer />
+      <PomodoroTimer
+        visible={pomoVisible}
+        expanded={pomoExpanded}
+        onVisibleChange={setPomoVisible}
+        onExpandedChange={setPomoExpanded}
+        onStatusChange={setPomoStatus}
+      />
     </div>
   );
 };
