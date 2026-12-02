@@ -483,7 +483,7 @@ export const FORMULAS: Formula[] = [
       { symbol: '매설', meaning: '지중전선 직접매설 깊이', unit: '1.0m / 0.6m', unitRead: '중량물 1m, 기타 0.6m' },
     ],
     condition: '최신 한국전기설비규정(KEC) 필기 출제 기준',
-    commonMistake: '구 판단기준(교류 600V, 절연저항 0.2MΩ, 지중 1.2m, 적·백·청 색상) 보기는 전부 함정이니 최신 KEC 수치로 골라야 합니다!',
+    commonMistake: '저압(교류 1,000V · 직류 1,500V), 일반 220/380V 절연저항(1.0MΩ), 지중 매설(1.0m / 0.6m), 도체 색상(갈·흑·회·청·녹황) 4세트를 헷갈리지 않게 암기하세요!',
     basicExample: {
       problemTitle: 'KEC 3상 4선식 배선의 상도체(L1·L2·L3), 중성선(N), 보호도체(PE) 표준 색상을 순서대로 쓰시오.',
       steps: [

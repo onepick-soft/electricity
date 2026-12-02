@@ -683,7 +683,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: '전기설비',
     oneLineEasy: '가전제품 껍데기로 전기가 샐 때 사람 몸 대신 땅(대지)으로 전기를 안전하게 빼주는 비상 통로입니다.',
     analogy: '비가 넘칠 때 집 안으로 들어오지 않게 땅속 하수구로 빼주는 배수로와 같습니다.',
-    examTip: '최신 KEC 접지 구분: 단독접지 · 공통접지 · 통합접지 (구 1·2·3종 폐지!).',
+    examTip: 'KEC 접지 구분 3가지: 단독접지 · 공통접지 · 통합접지!',
   },
   {
     id: 'term-insulation',

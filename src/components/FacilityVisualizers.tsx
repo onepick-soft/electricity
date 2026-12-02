@@ -58,8 +58,8 @@ export const KecWireColorsVisualizer: React.FC = () => {
           <Zap className="w-4 h-4" />
           KEC 실물 전선 색상 가이드 (갈 · 흑 · 회 · 청 · 녹황)
         </span>
-        <span className="text-[11px] font-mono-tech text-rose-300 line-through">
-          구 규정: 적·백·청·흑 (폐지!)
+        <span className="text-[11px] font-mono-tech text-teal-300">
+          KEC 표준 식별 색상
         </span>
       </div>
 
@@ -160,10 +160,10 @@ export const KecVoltageConduitVisualizer: React.FC = () => {
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-display font-bold text-sm text-amber-300">
-            ⚡ 최신 KEC 전압 구분 3단계 (개정 핵심!)
+            ⚡ KEC 전압 구분 3단계 (필수 암기!)
           </span>
-          <span className="text-[11px] font-mono-tech text-slate-400">
-            구 규정(600V/750V) 폐지됨
+          <span className="text-[11px] font-mono-tech text-teal-300">
+            저압 · 고압 · 특고압
           </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -352,7 +352,7 @@ export const UndergroundDepthVisualizer: React.FC = () => {
           🚧 KEC 지중전선로 직접매설 깊이 단면 비교
         </span>
         <span className="text-[11px] font-mono-tech text-teal-300">
-          구 1.2m → 최신 KEC 1.0m 개정!
+          차도 1.0m / 인도 0.6m
         </span>
       </div>
 
