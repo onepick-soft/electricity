@@ -8,6 +8,8 @@ import {
   BookOpen,
   Calculator,
   CheckSquare,
+  ChevronDown,
+  ChevronUp,
   Cloud,
   CloudOff,
   Compass,
@@ -31,7 +33,7 @@ import {
 import { useStudy } from '../context/StudyContext';
 import { CloudSyncModal } from './CloudSyncModal';
 import { PomodoroStatus, PomodoroTimer } from './PomodoroTimer';
-import { useScrollHide } from '../hooks/useScrollDirection';
+import { useHeaderScrollControl } from '../hooks/useScrollDirection';
 
 interface NavGroup {
   groupLabel: string;
@@ -52,7 +54,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     running: false,
     timeDisplay: '25:00',
   });
-  const hideOnScroll = useScrollHide(80);
+  const {
+    headerVisible,
+    isManuallyRevealed,
+    showRevealButton,
+    revealHeader,
+    hideHeader,
+  } = useHeaderScrollControl(80);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -177,10 +185,23 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
       </div>
 
-      {/* 메인 헤더 (아래로 스크롤 시 자동 숨김, 위로 스크롤 시 재표시) */}
+      {/* 스크롤을 올렸을 때 상단 메뉴 대신 좌측 상단에 뜨는 반투명 펼치기 버튼 */}
+      {showRevealButton && (
+        <button
+          type="button"
+          onClick={revealHeader}
+          title="상단 메뉴 내리기"
+          className="fixed top-3 left-3 z-50 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#0b192c]/60 hover:bg-[#0b192c]/90 backdrop-blur-md text-white/90 hover:text-white border border-white/20 shadow-lg text-xs font-bold transition-all cursor-pointer animate-rise"
+        >
+          <ChevronDown className="w-3.5 h-3.5 text-amber-300" />
+          <span>상단 메뉴</span>
+        </button>
+      )}
+
+      {/* 메인 헤더 (최상단이거나 좌측 상단 반투명 버튼을 눌렀을 때만 표시) */}
       <header
         className={`sticky top-0 z-40 bg-[#0b192c]/95 backdrop-blur-md text-white border-b border-slate-800 shadow-sm transition-all duration-300 ${
-          hideOnScroll ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+          headerVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -251,6 +272,18 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </span>
               </button>
             )}
+
+            {isManuallyRevealed && (
+              <button
+                type="button"
+                onClick={hideHeader}
+                title="상단 메뉴 접기"
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition cursor-pointer"
+                aria-label="상단 메뉴 접기"
+              >
+                <ChevronUp className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -261,9 +294,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200/90 bg-white/80 px-3.5 py-4">
           <div
             className={`sticky transition-all duration-300 flex flex-col ${
-              hideOnScroll
-                ? 'top-3 max-h-[calc(100vh-1.5rem)]'
-                : 'top-20 max-h-[calc(100vh-5.5rem)]'
+              headerVisible
+                ? 'top-20 max-h-[calc(100vh-5.5rem)]'
+                : 'top-3 max-h-[calc(100vh-1.5rem)]'
             }`}
           >
             {/* 상단 항시 고정: 뽀모도로 타이머 버튼 */}
