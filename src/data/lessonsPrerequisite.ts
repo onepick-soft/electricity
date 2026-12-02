@@ -748,6 +748,15 @@ export const PREREQUISITE_LESSONS: Lesson[] = [
       '학생들이 복도를 빠져나갈 때 복도가 길수록(길이 L 증가) 힘들어서 저항이 커지고, 반대로 복도 폭이 넓을수록(단면적 A 증가) 시원하게 빠져나가 저항이 줄어듭니다!',
     visualizer: 'none',
     diagramCaption: '저항은 전선의 길이(L)에 비례하고, 전선의 굵기·단면적(A)에 반비례한다!',
+    referenceImages: [
+      {
+        src: './images/lessons/wire-resistivity.png',
+        title: '전선 저항 공식 R = ρ × (ℓ / A) 도해',
+        caption:
+          '전선의 길이(ℓ)가 길수록 통과하기 힘들어 저항이 커지고(비례), 전선의 단면적(A, 굵기)이 넓을수록 전류가 잘 통해 저항이 작아집니다(반비례).',
+        source: 'Wikimedia Commons',
+      },
+    ],
     coreConcepts: [
       {
         term: '전기저항 (Resistance, R)',
@@ -933,6 +942,15 @@ export const PREREQUISITE_LESSONS: Lesson[] = [
       '차량 통행량을 세려면 도로 한가운데 톨게이트를 세워 차들이 통과하게(직렬) 해야 하고, 건물 높이를 재려면 건물 옆에 나란히 서서 줄자를 대어(병렬) 재야 합니다!',
     visualizer: 'none',
     diagramCaption: '암기 비법: "전류-직렬-분류기(전직분)" / "전압-병렬-배율기(전병배)"',
+    referenceImages: [
+      {
+        src: './images/lessons/ammeter-voltmeter.png',
+        title: '전류계(Ammeter) 직렬 vs 전압계(Voltmeter) 병렬 연결도',
+        caption:
+          '아래쪽 전류계(A)는 전선 길 한가운데를 끊어 "직렬"로 꽂고, 위쪽 전압계(V)는 저항(Resistor) 양쪽 끝을 집게처럼 잡아 "병렬"로 연결합니다!',
+        source: 'Wikimedia Commons',
+      },
+    ],
     coreConcepts: [
       {
         term: '전류계 (Ammeter, A)',

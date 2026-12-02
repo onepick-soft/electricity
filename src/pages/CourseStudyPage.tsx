@@ -251,6 +251,42 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
               type={activeLesson.visualizer}
               caption={activeLesson.diagramCaption}
             />
+            {activeLesson.referenceImages && activeLesson.referenceImages.length > 0 && (
+              <div
+                className={`grid gap-4 ${
+                  activeLesson.referenceImages.length >= 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'
+                }`}
+              >
+                {activeLesson.referenceImages.map((img) => (
+                  <figure
+                    key={img.src}
+                    className="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden shadow-2xs flex flex-col"
+                  >
+                    <div className="px-4 py-2.5 bg-[#0b192c] text-white flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-display font-bold text-amber-300">
+                        🖼️ {img.title}
+                      </span>
+                      {img.source && (
+                        <span className="text-[10px] font-mono-tech text-slate-400 shrink-0">
+                          {img.source}
+                        </span>
+                      )}
+                    </div>
+                    <div className="bg-white p-4 sm:p-5 flex items-center justify-center flex-1">
+                      <img
+                        src={img.src}
+                        alt={img.title}
+                        loading="lazy"
+                        className="max-h-56 sm:max-h-64 w-auto object-contain select-none"
+                      />
+                    </div>
+                    <figcaption className="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      <TermText text={img.caption} />
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* [4단계] 핵심 전공 개념 (쉬운 옆 설명 병행) */}

@@ -60,11 +60,17 @@ export interface Lesson {
   goals: string[];
   // 2. 한 문장 설명 (어려운 용어를 일상적인 말로 먼저 설명)
   oneLinePlain: string;
-  // 3. 그림·비유 설명 + 인터랙티브 시각화 타입
+  // 3. 그림·비유 설명 + 인터랙티브 시각화 타입 + 참고 원리 도해 이미지
   analogyTitle: string;
   analogyBody: string;
   visualizer: VisualizerType;
   diagramCaption: string;
+  referenceImages?: {
+    src: string;
+    title: string;
+    caption: string;
+    source?: string;
+  }[];
   // 4. 핵심 개념 (정확한 전공 용어와 쉬운 옆 설명 병행)
   coreConcepts: {
     term: string;

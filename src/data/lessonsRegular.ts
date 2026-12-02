@@ -22,6 +22,15 @@ export const REGULAR_LESSONS: Lesson[] = [
       '삼거리 교차로에 차가 5대 들어왔는데 왼쪽 길로 2대가 갔다면 오른쪽 길로는 무조건 3대가 가야 합니다(키르히호프 1법칙). 또 집에서 용돈 10,000원(기전력)을 받아 빵집에서 4,000원, 문구점에서 6,000원(전압강하)을 쓰면 합계가 딱 맞아떨어집니다(2법칙)!',
     visualizer: 'series-parallel',
     diagramCaption: '병렬 전류분배 핵심 주의: 전류는 저항이 작은 쪽으로 더 많이 흐르므로 분자에 "상대방 저항"을 올립니다!',
+    referenceImages: [
+      {
+        src: './images/lessons/wheatstone-bridge.png',
+        title: '휘트스톤 브리지 회로 (대각선 곱 평형 원리)',
+        caption:
+          '가운데 검류계(VG)에 전류가 0이 되어 균형을 이루면, X자 대각선으로 마주 보는 저항끼리의 곱이 같습니다! (R1 × Rx = R2 × R3)',
+        source: 'Wikimedia Commons',
+      },
+    ],
     coreConcepts: [
       {
         term: '키르히호프 제1법칙 (KCL, 전류법칙)',
@@ -114,6 +123,15 @@ export const REGULAR_LESSONS: Lesson[] = [
       '콘덴서의 두 금속판 넓이(A)가 넓을수록 전기를 많이 담고, 두 판 사이 간격(d)이 가까울수록 서로 세게 끌어당겨 저장 용량(C)이 커집니다. 또한 콘덴서를 나란히(병렬) 두면 그릇 넓이가 합쳐지므로 그냥 더하면(+) 됩니다!',
     visualizer: 'none',
     diagramCaption: '저항과 반대! 콘덴서 병렬연결 = C1 + C2 (그냥 더하기) / 콘덴서 직렬연결 = 합분의 곱',
+    referenceImages: [
+      {
+        src: './images/lessons/capacitor-plates.png',
+        title: '평행판 콘덴서 구조 (면적 A · 간격 d · 유전체)',
+        caption:
+          '위아래 금속판(Conductive plates)의 넓이 A가 클수록, 사이 거리 d가 좁을수록, 가운데 절연체(Dielectric)의 유전율이 클수록 전기 저장 용량(C)이 커집니다.',
+        source: 'Wikimedia Commons',
+      },
+    ],
     coreConcepts: [
       {
         term: '쿨롱의 법칙 (Coulomb’s Law)',
@@ -179,6 +197,15 @@ export const REGULAR_LESSONS: Lesson[] = [
       '새 공식을 외울 필요가 없습니다! 전기회로의 전압(V)은 자기회로의 기자력(F = 감은수 N × 전류 I), 전류(I)는 자속(Φ), 전기저항(R)은 자기저항(Rm)으로 이름표만 바꿔 달면 옴의 법칙과 똑같이 작동합니다!',
     visualizer: 'none',
     diagramCaption: '전기 ↔ 자기 1:1 대응: 전압 V ↔ 기자력 NI[AT]  |  전류 I ↔ 자속 Φ[Wb]  |  저항 R ↔ 자기저항 Rm[AT/Wb]',
+    referenceImages: [
+      {
+        src: './images/lessons/ampere-right-grip.png',
+        title: '앙페르의 오른나사(오른손) 법칙',
+        caption:
+          '오른손으로 전선을 감싸 쥘 때, 엄지손가락이 가리키는 쪽이 전류(I) 방향이고 나머지 네 손가락이 감아 도는 방향이 전선 주변에 생기는 자기장(자속) 방향입니다!',
+        source: 'Wikimedia Commons',
+      },
+    ],
     coreConcepts: [
       {
         term: '암페어의 오른나사 법칙',
@@ -244,6 +271,22 @@ export const REGULAR_LESSONS: Lesson[] = [
       '코일 근처로 자석 N극이 다가오면 코일은 "오지 마!"라며 N극을 만들어 밀어내고, 자석이 멀어지면 "가지 마!"라며 S극을 만들어 붙잡으려 합니다. 이렇게 자속 변화를 방해하는 청개구리 방향을 알려주는 법칙이 바로 렌츠의 법칙입니다!',
     visualizer: 'none',
     diagramCaption: '초강력 암기 암호: [왼전·오발] 왼손=전동기(전자력), 오른손=발전기(유도기전력) / 엄지-검지-중지 = F(힘)-B(자속밀도)-I(전류)',
+    referenceImages: [
+      {
+        src: './images/lessons/fleming-left.png',
+        title: '플레밍의 왼손 법칙 — 전동기(모터) · 힘의 방향',
+        caption:
+          '【왼전!】 엄지(Thrust/Motion) = 전선이 받는 힘(F) · 검지(Field) = 자기장(N→S) · 중지(Current) = 흘려준 전류(I). 전기를 넣어 모터를 돌릴 때 씁니다!',
+        source: 'Wikimedia Commons',
+      },
+      {
+        src: './images/lessons/fleming-right.png',
+        title: '플레밍의 오른손 법칙 — 발전기 · 유도전류 방향',
+        caption:
+          '【오발!】 엄지(Motion) = 전선을 움직이는 방향 · 검지(Field) = 자기장(N→S) · 중지(Current) = 새로 생겨나는 유도전류(E/I). 힘으로 돌려 전기를 만들 때 씁니다!',
+        source: 'Wikimedia Commons',
+      },
+    ],
     coreConcepts: [
       {
         term: '플레밍의 왼손 법칙 (전동기 원리)',
@@ -501,6 +544,15 @@ export const REGULAR_LESSONS: Lesson[] = [
       '① 계자(Field)는 든든하게 자속(자기장)을 만들어주는 무대이고, ② 전기자(Armature)는 그 안에서 빙글빙글 돌며 전압을 만드는 배우이며, ③ 정류자(Commutator)는 브러시와 맞닿아 교류를 직류로 변신시켜주는 마술사입니다!',
     visualizer: 'none',
     diagramCaption: '직류기 3요소: 계자(자속 발생) · 전기자(기전력 유기) · 정류자(교류→직류 변환) + 보극(정류 불량·불꽃 방지)',
+    referenceImages: [
+      {
+        src: './images/lessons/dc-motor-commutator.png',
+        title: '직류기(DC 전동기·발전기) 내부 3대 요소 구조',
+        caption:
+          '바깥 N·S 자석이 "계자", 가운데 돌아가는 코일이 "전기자", 축 앞쪽의 반으로 쪼개진 구리 링이 "정류자", 정류자에 맞닿아 전기를 전달하는 막대가 "브러시(+/-)"입니다.',
+        source: 'Wikimedia Commons',
+      },
+    ],
     coreConcepts: [
       {
         term: '정류자 (Commutator)와 브러시',
@@ -761,6 +813,15 @@ export const REGULAR_LESSONS: Lesson[] = [
       '스마트폰 충전기처럼 콘센트 교류(AC)를 배터리용 직류(DC)로 바꾸면 "정류기(컨버터)", 캠핑카 배터리 직류(DC)를 220V 교류(AC)로 바꾸면 "인버터"입니다! 이름만 안 섞이게 외워도 2문제를 거저 맞힙니다.',
     visualizer: 'none',
     diagramCaption: '변환 4형제: 컨버터·정류기(AC→DC) | 인버터(DC→AC) | 초퍼(DC→DC) | 사이클로컨버터(AC→AC 주파수 변환)',
+    referenceImages: [
+      {
+        src: './images/lessons/bridge-rectifier.png',
+        title: '단상 전파 브리지 정류회로 (다이오드 4개)',
+        caption:
+          '교류(Vin)의 +반주기와 -반주기 모두 다이오드 2개씩 번갈아 통과시켜, 출력(Vout) 쪽으로는 항상 한 방향의 직류로 바꿔주는 핵심 회로입니다.',
+        source: 'Wikimedia Commons',
+      },
+    ],
     coreConcepts: [
       {
         term: 'SCR (실리콘 제어 정류소자, 사이리스터)',
