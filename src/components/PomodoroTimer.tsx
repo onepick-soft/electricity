@@ -134,9 +134,8 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
     return 'bottom-right';
   });
 
-  // 드래그 중 또는 펼친 상태의 자유 위치 (최소화 완료 시 null로 초기화되어 모서리에 딱 붙음)
+  // 드래그로 이동한 자유 위치 (null이면 가장 가까운 모서리 기본 위치 사용)
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
 
   const saveCorner = (next: Corner) => {
     setCorner(next);
@@ -229,10 +228,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
     if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-      if (!dragRef.current.moved) {
-        dragRef.current.moved = true;
-        setIsDragging(true);
-      }
+      dragRef.current.moved = true;
     }
     if (!dragRef.current.moved) return;
 
@@ -249,16 +245,10 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
   const handlePointerUp = () => {
     const wasMoved = dragRef.current.dragging && dragRef.current.moved;
     dragRef.current.dragging = false;
-    setIsDragging(false);
 
     if (!wasMoved) return;
 
-    // 최소화 상태에서 드래그를 놓으면 가장 가까운 4개 모서리 끝으로 자동 스냅
-    if (!expanded) {
-      snapCurrentToNearestCorner();
-      return;
-    }
-
+    // 드래그해서 놓은 위치 그대로 유지
     if (pos) {
       try {
         localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(pos));
@@ -274,9 +264,11 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
       setPos((prev) => {
         if (!prev) return null;
         const clientW = document.documentElement.clientWidth || window.innerWidth;
+        const w = containerRef.current?.offsetWidth ?? 90;
+        const h = containerRef.current?.offsetHeight ?? 48;
         return {
-          x: Math.max(EDGE_MARGIN, Math.min(clientW - 340 - RIGHT_EDGE_MARGIN, prev.x)),
-          y: Math.max(EDGE_MARGIN, Math.min(window.innerHeight - 60, prev.y)),
+          x: Math.max(EDGE_MARGIN, Math.min(clientW - w - RIGHT_EDGE_MARGIN, prev.x)),
+          y: Math.max(EDGE_MARGIN, Math.min(window.innerHeight - h - EDGE_MARGIN, prev.y)),
         };
       });
     };
@@ -376,13 +368,10 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - progressRatio);
 
-  // 최소화 상태에서는 드래그 중이 아닐 때 항상 선택된 모서리 끝에 고정 (우측은 스크롤바 여유 28px)
-  const positionStyle: React.CSSProperties =
-    !expanded && !isDragging
-      ? getCornerStyle(corner)
-      : pos
-        ? { left: pos.x, top: pos.y }
-        : getCornerStyle(corner);
+  // 기본 위치는 가장 가까운 모서리(우측 스크롤바 여유 28px), 드래그한 경우 해당 위치 그대로 유지
+  const positionStyle: React.CSSProperties = pos
+    ? { left: pos.x, top: pos.y }
+    : getCornerStyle(corner);
 
   const bodyOpacity = opacityLevel / 100;
 
