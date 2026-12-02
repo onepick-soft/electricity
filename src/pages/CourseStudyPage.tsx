@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -30,6 +30,8 @@ interface CourseStudyPageProps {
 export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const tabContainerRef = useRef<HTMLDivElement | null>(null);
+  const activeTabRef = useRef<HTMLButtonElement | null>(null);
   const {
     publishedLessons,
     publishedQuestions,
@@ -77,6 +79,22 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
   const subjectPct = Math.round((completedInSubject / lessons.length) * 100);
   const currentDone = progress[activeLesson.id];
   const bookmarkedLesson = isBookmarked('lesson', activeLesson.id);
+
+  const activeLessonId = activeLesson?.id;
+
+  // 선택된 단원 탭이 가로 스크롤 영역 안에서 항상 중앙에 보이도록 자동 스크롤
+  useEffect(() => {
+    const container = tabContainerRef.current;
+    const activeTab = activeTabRef.current;
+    if (!container || !activeTab) return;
+
+    const targetLeft =
+      activeTab.offsetLeft - container.clientWidth / 2 + activeTab.clientWidth / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: 'smooth',
+    });
+  }, [activeLessonId]);
 
   const findNextLessonRoute = (nextId?: string) => {
     if (!nextId) return '/quiz';
@@ -133,13 +151,14 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
         </div>
 
         {/* 단원 탭 네비게이션 */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div ref={tabContainerRef} className="relative flex gap-2 overflow-x-auto pb-1">
           {lessons.map((item) => {
             const isCurrent = item.id === activeLesson.id;
             const isDone = progress[item.id]?.status === 'completed';
             return (
               <button
                 key={item.id}
+                ref={isCurrent ? activeTabRef : null}
                 type="button"
                 onClick={() => setSearchParams({ lesson: item.id })}
                 className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer ${
