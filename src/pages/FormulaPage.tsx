@@ -442,7 +442,7 @@ export const FormulaPage: React.FC = () => {
                 <div
                   key={f.id}
                   onClick={() => setFlippedIds((p) => ({ ...p, [f.id]: !p[f.id] }))}
-                  className={`rounded-3xl border-2 cursor-pointer transition hover:-translate-y-0.5 min-h-[180px] p-6 sm:p-7 flex flex-col justify-between shadow-xs select-none ${
+                  className={`rounded-3xl border-2 cursor-pointer transition hover:-translate-y-0.5 min-h-45 p-6 sm:p-7 flex flex-col justify-between shadow-xs select-none ${
                     isFlipped
                       ? 'bg-[#0b192c] text-white border-slate-800 space-y-4'
                       : 'bg-white text-slate-900 border-slate-200'

@@ -180,7 +180,7 @@ export const WaterwheelGuidePage: React.FC = () => {
         <div className="rounded-2xl bg-[#071120] border border-slate-800 p-3 sm:p-4 overflow-hidden">
           <svg
             viewBox="0 0 640 255"
-            className="w-full h-auto max-h-[260px] select-none"
+            className="w-full h-auto max-h-65 select-none"
             role="img"
             aria-label="물탱크(전압 220V), 호스(전류 A), 물레방아(전력 W) 비유 그림"
           >
@@ -413,7 +413,7 @@ export const WaterwheelGuidePage: React.FC = () => {
         </div>
 
         <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[580px]">
+          <table className="w-full text-left border-collapse min-w-145">
             <thead>
               <tr className="bg-[#0b192c] text-white text-xs sm:text-sm">
                 <th className="py-3 px-4 font-bold">구분</th>

@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   ChevronUp,
-  ExternalLink,
   Eye,
   Layers,
   Lightbulb,
@@ -45,13 +43,6 @@ const ThreeWaySwitchInlineAid: React.FC = () => {
           <span>문제 이해 돕기 · 3로 스위치 그림 & 눌러보기 체험</span>
           {open ? <ChevronUp className="w-4 h-4 text-sky-700" /> : <ChevronDown className="w-4 h-4 text-sky-700" />}
         </button>
-        <Link
-          to="/start/three-way-switch"
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-800 hover:underline"
-        >
-          <span>전체 큰 화면 보기</span>
-          <ExternalLink className="w-3 h-3" />
-        </Link>
       </div>
 
       {open && (

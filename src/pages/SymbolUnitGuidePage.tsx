@@ -231,7 +231,7 @@ export const SymbolUnitGuidePage: React.FC = () => {
         </div>
 
         <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[680px]">
+          <table className="w-full text-left border-collapse min-w-170">
             <thead>
               <tr className="bg-[#0b192c] text-white text-xs sm:text-sm">
                 <th className="py-3.5 px-4 font-bold">요소</th>
