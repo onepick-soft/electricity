@@ -99,6 +99,30 @@ export const KecWireColorsVisualizer: React.FC = () => {
           ))}
         </div>
 
+        {/* 노베이스 보충: 교류 3상이란? (단상 220V vs 3상 380V) */}
+        <div className="rounded-xl bg-amber-500/10 border border-amber-400/35 p-4 space-y-2.5">
+          <div className="text-xs sm:text-sm font-display font-bold text-amber-300">
+            💡 잠깐! &lsquo;교류 3상&rsquo;이 뭔가요? (단상 220V vs 3상 380V)
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs leading-relaxed">
+            <div className="rounded-lg bg-black/25 border border-white/10 p-3 space-y-1">
+              <div className="font-bold text-sky-300">🏠 단상 (우리 집 콘센트 · 220V)</div>
+              <p className="text-slate-200">
+                전선 1쌍으로 보내는 방식. 혼자 페달을 밟는 것과 같아 힘이 0을 지날 때 살짝씩 끊깁니다.
+              </p>
+            </div>
+            <div className="rounded-lg bg-black/25 border border-white/10 p-3 space-y-1">
+              <div className="font-bold text-amber-300">🏭 3상 (공장 · 빌딩 메인 · 380V)</div>
+              <p className="text-slate-200">
+                <strong>L1(갈)·L2(흑)·L3(회)</strong> 3명이 <strong>120° 간격으로 번갈아</strong> 밀어주어 힘이 끊기지 않고 대형 모터가 강하게 돕니다!
+              </p>
+            </div>
+          </div>
+          <div className="text-xs text-teal-200 bg-black/20 rounded-lg px-3 py-2 border border-teal-400/25">
+            ⚡ <strong>380V와 220V를 동시에 뽑아 쓰는 비밀:</strong> L1·L2·L3 중 <strong>2가닥 사이 = 380V</strong> / 아무 <strong>1가닥 + 중성선 N(청색) = 220V</strong> (220V × √3 ≈ 380V!)
+          </div>
+        </div>
+
         {/* 배관 공구 4종 시각 배지 */}
         <div className="pt-3 border-t border-white/10 space-y-2.5">
           <div className="text-xs font-mono-tech font-bold text-teal-300 flex items-center gap-1.5">

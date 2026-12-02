@@ -314,6 +314,17 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
 
   // ==================== ㅅ ====================
   {
+    id: 'term-three-phase',
+    term: '3상 교류',
+    aliases: ['교류 3상', '3상', '3상 4선식'],
+    choseong: 'ㅅ',
+    symbolAndUnit: '380V / 220V (120° 위상차)',
+    category: '전기이론',
+    oneLineEasy: '교류 전기 3가닥(L1 갈색·L2 흑색·L3 회색)이 120° 간격으로 번갈아 힘을 밀어주는 파워풀한 전원 방식입니다.',
+    analogy: '단상(가정 220V)이 혼자 물레방아를 밟는 것이라면, 3상(공장·빌딩 380V)은 3명이 박자를 맞춰 번갈아 밟아 힘이 끊기지 않습니다!',
+    examTip: 'L1·L2·L3 중 2가닥 사이는 380V, 아무 1가닥과 중성선(N, 청색) 사이는 220V입니다 (220 × √3 ≈ 380V)!',
+  },
+  {
     id: 'term-slip',
     term: '슬립',
     choseong: 'ㅅ',
