@@ -298,7 +298,9 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
               {activeLesson.coreConcepts.map((cc) => (
                 <div
                   key={cc.term}
-                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2"
+                  className={`p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 ${
+                    cc.image ? 'md:col-span-2' : ''
+                  }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="font-display font-bold text-base text-slate-900">{cc.term}</h4>
@@ -309,6 +311,16 @@ export const CourseStudyPage: React.FC<CourseStudyPageProps> = ({ subjectId }) =
                   <p className="text-sm text-slate-700 leading-relaxed">
                     <TermText text={cc.definition} />
                   </p>
+                  {cc.image && (
+                    <div className="rounded-xl overflow-hidden border border-slate-200 bg-white p-2 shadow-2xs">
+                      <img
+                        src={cc.image.src}
+                        alt={cc.image.alt}
+                        loading="lazy"
+                        className="w-full h-auto rounded-lg object-contain select-none"
+                      />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

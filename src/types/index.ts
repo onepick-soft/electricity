@@ -82,6 +82,10 @@ export interface Lesson {
     term: string;
     easyHint: string;
     definition: string;
+    image?: {
+      src: string;
+      alt: string;
+    };
   }[];
   // 5. 공식·암기 사항 (기호, 단위, 적용 조건, 자주 하는 실수)
   formulaNotes: {
