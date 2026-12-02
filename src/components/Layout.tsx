@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  ArrowLeft,
   Award,
   BarChart3,
   BookA,
@@ -63,6 +64,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   } = useHeaderScrollControl(80);
   const location = useLocation();
   const navigate = useNavigate();
+  const fromLabel = (location.state as { fromLabel?: string } | null)?.fromLabel;
 
   const handleTogglePomodoro = (closeDrawer = false) => {
     if (!pomoVisible || !pomoExpanded) {
@@ -234,6 +236,18 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {location.pathname !== '/' && (
+              <button
+                type="button"
+                onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/dashboard'))}
+                title={fromLabel ? `이전 강의로 돌아가기 (${fromLabel})` : '이전 페이지로 돌아가기'}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-300 text-xs font-bold transition cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">{fromLabel ? '이전 강의' : '이전 페이지'}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setSyncModalOpen(true)}

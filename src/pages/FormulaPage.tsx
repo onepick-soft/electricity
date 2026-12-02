@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
-  ArrowLeft,
   Bookmark,
   Calculator,
   CheckCircle2,
@@ -18,7 +17,6 @@ import { useStudy } from '../context/StudyContext';
 import { MathFormula } from '../components/MathFormula';
 import { StepSolverCard } from '../components/StepSolverCard';
 import { FormulaCheatSheet } from '../components/FormulaCheatSheet';
-import { useScrollHide } from '../hooks/useScrollDirection';
 
 // 선행 기초 수학·전기 기초 등 모든 단원 ID와 관련 공식 ID 1:1 매핑
 const LESSON_FORMULA_FALLBACK: Record<string, string[]> = {
@@ -47,10 +45,8 @@ const LESSON_FORMULA_FALLBACK: Record<string, string[]> = {
 };
 
 export const FormulaPage: React.FC = () => {
-  const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const hideOnScroll = useScrollHide(80);
   const fromLabel = (location.state as { fromLabel?: string } | null)?.fromLabel;
   const lessonFilterId = searchParams.get('lesson');
 
@@ -121,30 +117,6 @@ export const FormulaPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* 상단 고정(sticky) 이전 페이지 돌아가기 바 (아래 스크롤 시 자동 숨김) */}
-      <div
-        className={`sticky top-[72px] z-30 flex items-center transition-all duration-300 ${
-          hideOnScroll ? '-translate-y-24 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => {
-            if (window.history.length > 1) {
-              navigate(-1);
-            } else {
-              navigate('/dashboard');
-            }
-          }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0b192c]/95 hover:bg-slate-800 backdrop-blur-md border border-amber-400/50 text-amber-300 font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4 text-amber-400" />
-          <span>
-            {fromLabel ? `이전 강의로 돌아가기 (${fromLabel})` : '이전 페이지로 돌아가기'}
-          </span>
-        </button>
-      </div>
-
       {/* 상단 헤더 */}
       <div className="rounded-3xl blueprint-grid text-white p-6 sm:p-8 border border-slate-800 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
