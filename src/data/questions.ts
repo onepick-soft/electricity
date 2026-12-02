@@ -1284,7 +1284,7 @@ export const QUESTIONS: Question[] = [
     question: 'KEC 기준에 따라 사용전압 220[V] 또는 380[V]인 일반 저압 전로(500V 이하, SELV·PELV 제외)의 절연저항 측정 시 최소 합격 기준값은?',
     choices: ['0.1[MΩ] 이상', '0.2[MΩ] 이상', '0.5[MΩ] 이상', '1.0[MΩ] 이상'],
     answerIndex: 3,
-    explanationSummary: 'KEC 저압 전로 절연저항 기준: SELV·PELV(250V 인가)는 0.5MΩ 이상, 500V 이하 일반 전로(500V 인가)는 1.0MΩ 이상, 500V 초과 전로(1,000V 인가)는 2.0MΩ 이상입니다.',
+    explanationSummary: 'KEC 저압 전로 절연저항 기준: SELV·PELV(직류 시험전압 250V)는 0.5MΩ 이상, 500V 이하 일반 전로(500V 인가)는 1.0MΩ 이상, 500V 초과 전로(1,000V 인가)도 1.0MΩ 이상입니다.',
     sourceTag: '자체 제작 (KEC 개정 핵심)',
     yearTag: '2026',
     copyrightCleared: true,

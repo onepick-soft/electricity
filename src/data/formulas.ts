@@ -474,7 +474,7 @@ export const FORMULAS: Formula[] = [
     subjectId: 'facilities',
     lessonId: 'fac-3',
     name: 'KEC 핵심 수치 총정리 암기 카드',
-    plainExpression: '저압 AC 1,000V · DC 1,500V / 절연저항 0.5·1.0·2.0 MΩ',
+    plainExpression: '저압 AC 1,000V · DC 1,500V / 절연저항 0.5·1.0·1.0 MΩ',
     latex: '\\text{AC } 1,000\\text{V} \\cdot \\text{DC } 1,500\\text{V} \\quad / \\quad R_{\\text{절연}} \\ge 1.0\\text{M}\\Omega \\text{ (일반 500V 이하)}',
     variables: [
       { symbol: 'AC 저압', meaning: '교류 저압 범위', unit: '1,000V 이하', unitRead: '천 볼트 이하' },

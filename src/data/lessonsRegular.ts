@@ -1064,10 +1064,10 @@ export const REGULAR_LESSONS: Lesson[] = [
     ],
     formulaNotes: [
       {
-        title: '절연저항 최소 기준값 (KEC 표 암기!)',
-        latex: '\\text{SELV·PELV } 0.5\\text{M}\\Omega \\; / \\; 500\\text{V 이하(보통 220/380V) } 1.0\\text{M}\\Omega \\; / \\; 500\\text{V 초과 } 2.0\\text{M}\\Omega',
-        plainFormula: '일반 가정·상가 저압(220V/380V, 500V 이하) 절연저항 기준 = "1.0 MΩ 이상"!',
-        unitsAndSymbols: '과거 0.1 / 0.2 / 0.4 MΩ 기준은 폐지되었습니다! KEC에서는 시험전압 250V→0.5MΩ, 500V(일반 500V 이하 회로)→1.0MΩ, 1,000V(500V 초과)→2.0MΩ 이상으로 상향 강화되었습니다!',
+        title: '절연저항 최소 기준값 (KEC 132조 표 암기!)',
+        latex: '\\text{SELV·PELV(시험 250V) } 0.5\\text{M}\\Omega \\; / \\; 500\\text{V 이하(시험 500V) } 1.0\\text{M}\\Omega \\; / \\; 500\\text{V 초과(시험 1,000V) } 1.0\\text{M}\\Omega',
+        plainFormula: 'SELV·PELV(250V 측정) = 0.5MΩ 이상 | 500V 이하(500V 측정) = 1.0MΩ 이상 | 500V 초과(1,000V 측정) = 1.0MΩ 이상!',
+        unitsAndSymbols: '과거 0.1 / 0.2 / 0.4 MΩ 기준은 폐지되었습니다! KEC에서는 메거(절연저항계) 직류 시험전압이 250V→0.5MΩ, 500V(일반 500V 이하 회로)→1.0MΩ, 1,000V(500V 초과)→1.0MΩ 이상입니다! (주의: 500V 초과도 2.0MΩ이 아니라 1.0MΩ 이상, 시험전압만 1,000V로 올라갑니다!)',
         condition: '저압 전로의 절연성능 확인 (KEC 132조)',
         commonMistake: '옛날 기출문제집에 적힌 0.2MΩ을 고르면 오답입니다! 최신 KEC 기준 일반 220V/380V 회로는 반드시 "1.0MΩ 이상"을 기억하세요!',
       },
@@ -1076,7 +1076,7 @@ export const REGULAR_LESSONS: Lesson[] = [
       problemTitle: '사용전압이 220V(대지전압 500V 이하 일반 회로)인 옥내 저압 전로의 KEC 기준 최소 절연저항 값은 몇 MΩ 이상이어야 하는가?',
       steps: [
         { stepNum: 1, stepLabel: '문제 이해', content: '최신 KEC 절연저항 기준 표에서 일반 220V/380V 회로(500V 이하)의 합격 기준치를 묻습니다.' },
-        { stepNum: 2, stepLabel: '공식 선택', content: 'KEC 절연저항 3단계 암기표 (0.5MΩ / 1.0MΩ / 2.0MΩ)를 적용합니다.' },
+        { stepNum: 2, stepLabel: '공식 선택', content: 'KEC 절연저항 3단계 암기표 (0.5MΩ / 1.0MΩ / 1.0MΩ)를 적용합니다.' },
         { stepNum: 3, stepLabel: '문자 정리', content: 'SELV·PELV 제외 500V 이하 전로는 직류 시험전압 500V를 인가하여 측정합니다.' },
         { stepNum: 4, stepLabel: '숫자 대입', content: '500V 이하 일반 전로 기준값 = 1.0' },
         { stepNum: 5, stepLabel: '계산', content: '1.0 이상 확인.' },
@@ -1087,7 +1087,7 @@ export const REGULAR_LESSONS: Lesson[] = [
     checkQuestionIds: ['q-fac-9', 'q-fac-10', 'q-fac-11', 'q-fac-12'],
     examConnection: {
       frequency: '매회 출제',
-      points: ['누전차단기(30mA, 0.03초, 적색·녹색 외에 시험버튼 확인), 중성선 퓨즈 금지, KEC 절연저항(0.5 / 1.0 / 2.0MΩ), KEC 접지방식(단독·공통·통합)은 초특급 빈출입니다!'],
+      points: ['누전차단기(30mA, 0.03초, 적색·녹색 외에 시험버튼 확인), 중성선 퓨즈 금지, KEC 절연저항(0.5 / 1.0 / 1.0MΩ), KEC 접지방식(단독·공통·통합)은 초특급 빈출입니다!'],
     },
     nextLessonId: 'fac-4',
   },
