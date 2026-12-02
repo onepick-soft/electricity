@@ -28,6 +28,37 @@ const MODE_CONFIG: Record<
 };
 
 const POS_STORAGE_KEY = 'pomo_timer_pos_v1';
+const CORNER_STORAGE_KEY = 'pomo_timer_corner_v1';
+
+type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+// 우측 모서리에 붙을 때 브라우저 스크롤바 너비를 고려해 여유 여백(28px) 확보
+const EDGE_MARGIN = 16;
+const RIGHT_EDGE_MARGIN = 28;
+
+function getCornerStyle(corner: Corner): React.CSSProperties {
+  switch (corner) {
+    case 'top-left':
+      return { top: EDGE_MARGIN, left: EDGE_MARGIN };
+    case 'top-right':
+      return { top: EDGE_MARGIN, right: RIGHT_EDGE_MARGIN };
+    case 'bottom-left':
+      return { bottom: EDGE_MARGIN, left: EDGE_MARGIN };
+    case 'bottom-right':
+    default:
+      return { bottom: EDGE_MARGIN, right: RIGHT_EDGE_MARGIN };
+  }
+}
+
+function getNearestCorner(rect: DOMRect): Corner {
+  const clientW = document.documentElement.clientWidth || window.innerWidth;
+  const clientH = document.documentElement.clientHeight || window.innerHeight;
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const vertical = centerY >= clientH / 2 ? 'bottom' : 'top';
+  const horizontal = centerX >= clientW / 2 ? 'right' : 'left';
+  return `${vertical}-${horizontal}` as Corner;
+}
 
 // 브라우저 내장 Web Audio API로 부드러운 종료 차임벨 재생
 function playGentleChime() {
@@ -85,16 +116,44 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
   const [completedSessions, setCompletedSessions] = useState(0);
   const [finishedBanner, setFinishedBanner] = useState<string | null>(null);
 
-  // 드래그 위치 상태 (화면 좌상단 기준 px, null이면 기본 우측 하단)
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(() => {
+  // 최소화 시 고정될 4개 모서리 중 하나 (기본: 우측 하단)
+  const [corner, setCorner] = useState<Corner>(() => {
     try {
-      const saved = localStorage.getItem(POS_STORAGE_KEY);
-      if (saved) return JSON.parse(saved) as { x: number; y: number };
+      const saved = localStorage.getItem(CORNER_STORAGE_KEY);
+      if (
+        saved === 'top-left' ||
+        saved === 'top-right' ||
+        saved === 'bottom-left' ||
+        saved === 'bottom-right'
+      ) {
+        return saved;
+      }
     } catch {
       // ignore
     }
-    return null;
+    return 'bottom-right';
   });
+
+  // 드래그 중 또는 펼친 상태의 자유 위치 (최소화 완료 시 null로 초기화되어 모서리에 딱 붙음)
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const saveCorner = (next: Corner) => {
+    setCorner(next);
+    try {
+      localStorage.setItem(CORNER_STORAGE_KEY, next);
+    } catch {
+      // ignore
+    }
+  };
+
+  const snapCurrentToNearestCorner = () => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (rect) {
+      saveCorner(getNearestCorner(rect));
+    }
+    setPos(null);
+  };
 
   const dragRef = useRef<{
     dragging: boolean;
@@ -147,15 +206,17 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
     setStealthAlarmOnly(false);
     setPos((prev) => {
       if (!prev) return null;
+      const clientW = document.documentElement.clientWidth || window.innerWidth;
       return {
-        x: Math.max(8, Math.min(window.innerWidth - 340, prev.x)),
-        y: Math.max(8, Math.min(window.innerHeight - 430, prev.y)),
+        x: Math.max(EDGE_MARGIN, Math.min(clientW - 340 - RIGHT_EDGE_MARGIN, prev.x)),
+        y: Math.max(EDGE_MARGIN, Math.min(window.innerHeight - 430, prev.y)),
       };
     });
   }, [expanded]);
 
-  // 닫기(X) 버튼: 진행 중이면 숫자만 보이게 접기, 진행 중이 아니면 화면에서 완전히 숨김
+  // 닫기(X) 버튼: 진행 중이면 가장 가까운 모서리에 숫자만 보이게 접기, 진행 중이 아니면 화면에서 완전히 숨김
   const handleClose = () => {
+    snapCurrentToNearestCorner();
     onExpandedChange(false);
     if (!running) {
       setStealthAlarmOnly(false);
@@ -168,27 +229,43 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
     if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-      dragRef.current.moved = true;
+      if (!dragRef.current.moved) {
+        dragRef.current.moved = true;
+        setIsDragging(true);
+      }
     }
     if (!dragRef.current.moved) return;
 
     const rect = containerRef.current?.getBoundingClientRect();
     const w = rect?.width ?? 140;
     const h = rect?.height ?? 48;
-    const nextX = Math.max(8, Math.min(window.innerWidth - w - 8, dragRef.current.origX + dx));
-    const nextY = Math.max(8, Math.min(window.innerHeight - h - 8, dragRef.current.origY + dy));
+    const clientW = document.documentElement.clientWidth || window.innerWidth;
+    const clientH = document.documentElement.clientHeight || window.innerHeight;
+    const nextX = Math.max(EDGE_MARGIN, Math.min(clientW - w - RIGHT_EDGE_MARGIN, dragRef.current.origX + dx));
+    const nextY = Math.max(EDGE_MARGIN, Math.min(clientH - h - EDGE_MARGIN, dragRef.current.origY + dy));
     setPos({ x: nextX, y: nextY });
   };
 
   const handlePointerUp = () => {
-    if (dragRef.current.dragging && dragRef.current.moved && pos) {
+    const wasMoved = dragRef.current.dragging && dragRef.current.moved;
+    dragRef.current.dragging = false;
+    setIsDragging(false);
+
+    if (!wasMoved) return;
+
+    // 최소화 상태에서 드래그를 놓으면 가장 가까운 4개 모서리 끝으로 자동 스냅
+    if (!expanded) {
+      snapCurrentToNearestCorner();
+      return;
+    }
+
+    if (pos) {
       try {
         localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(pos));
       } catch {
         // ignore
       }
     }
-    dragRef.current.dragging = false;
   };
 
   // 브라우저 리사이즈 시 화면 밖으로 나가지 않도록 보정
@@ -196,9 +273,10 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
     const onResize = () => {
       setPos((prev) => {
         if (!prev) return null;
+        const clientW = document.documentElement.clientWidth || window.innerWidth;
         return {
-          x: Math.max(8, Math.min(window.innerWidth - 140, prev.x)),
-          y: Math.max(8, Math.min(window.innerHeight - 60, prev.y)),
+          x: Math.max(EDGE_MARGIN, Math.min(clientW - 340 - RIGHT_EDGE_MARGIN, prev.x)),
+          y: Math.max(EDGE_MARGIN, Math.min(window.innerHeight - 60, prev.y)),
         };
       });
     };
@@ -298,9 +376,13 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - progressRatio);
 
-  const positionStyle: React.CSSProperties = pos
-    ? { left: pos.x, top: pos.y }
-    : { right: 16, bottom: 16 };
+  // 최소화 상태에서는 드래그 중이 아닐 때 항상 선택된 모서리 끝에 고정 (우측은 스크롤바 여유 28px)
+  const positionStyle: React.CSSProperties =
+    !expanded && !isDragging
+      ? getCornerStyle(corner)
+      : pos
+        ? { left: pos.x, top: pos.y }
+        : getCornerStyle(corner);
 
   const bodyOpacity = opacityLevel / 100;
 
@@ -520,6 +602,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
               onClick={() => {
                 requestDesktopAlarm();
                 if (!running) setRunning(true);
+                snapCurrentToNearestCorner();
                 setStealthAlarmOnly(true);
                 onVisibleChange(true);
                 onExpandedChange(false);
