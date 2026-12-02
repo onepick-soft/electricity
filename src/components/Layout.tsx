@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  Award,
   BarChart3,
   BookA,
   BookMarked,
@@ -23,7 +22,6 @@ import {
   MonitorCheck,
   PlayCircle,
   Settings,
-  ShieldAlert,
   Sparkles,
   Star,
   Timer,
@@ -61,7 +59,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     showRevealButton,
     revealHeader,
     hideHeader,
-  } = useHeaderScrollControl(80);
+  } = useHeaderScrollControl(64);
   const location = useLocation();
   const navigate = useNavigate();
   const fromLabel = (location.state as { fromLabel?: string } | null)?.fromLabel;
@@ -85,8 +83,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     bookmarks,
     lastLessonId,
     examStandard,
-    todayStudiedMinutes,
-    dailyGoalMinutes,
     authUserEmail,
     syncStatus,
   } = useStudy();
@@ -161,32 +157,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   // 실전 CBT 풀이 화면일 때 집중력을 높이는 상단 간소화 지원도 유지하면서 언제든 이동 가능
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f7fb] text-slate-900">
-      {/* Q-Net 기준 안내 상단 슬림 바 */}
-      <div className="bg-[#081220] text-slate-200 text-xs border-b border-slate-800 px-4 py-2">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono-tech font-semibold shrink-0">
-              <ShieldAlert className="w-3.5 h-3.5" />
-              기준 데이터
-            </span>
-            <span className="truncate text-slate-300">
-              {examStandard.standardVersion} · {examStandard.questionCount}문항 /{' '}
-              {examStandard.durationMinutes}분 / {examStandard.passingScore}점 합격 (권장 목표{' '}
-              {examStandard.recommendedTargetScore}점+)
-            </span>
-          </div>
-          <div className="hidden md:flex items-center gap-4 shrink-0 font-mono-tech text-slate-300">
-            <span>
-              오늘 학습: <strong className="text-amber-300">{todayStudiedMinutes}분</strong> / 목표{' '}
-              {dailyGoalMinutes}분
-            </span>
-            <span>
-              전체 진도: <strong className="text-teal-300">{completedCount}/{totalLessonCount}강</strong>
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* 스크롤을 올렸을 때 상단 메뉴 대신 좌측 상단에 뜨는 반투명 펼치기 버튼 */}
       {showRevealButton && (
         <button
@@ -200,58 +170,52 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </button>
       )}
 
-      {/* 메인 헤더 (최상단이거나 좌측 상단 반투명 버튼을 눌렀을 때만 표시) */}
+      {/* 메인 헤더 (최상단이거나 좌측 상단 반투명 버튼을 눌렀을 때만 표시 · 전 해상도 1줄 여유 레이아웃) */}
       <header
         className={`sticky top-0 z-40 bg-[#0b192c]/95 backdrop-blur-md text-white border-b border-slate-800 shadow-sm transition-all duration-300 ${
           headerVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
+          {/* 좌측: 모바일 메뉴 버튼 + 브랜드 타이틀 */}
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="메뉴 열기"
-              className="lg:hidden p-2 rounded-lg bg-slate-800 text-slate-200 hover:text-white cursor-pointer"
+              className="lg:hidden p-2 rounded-xl bg-slate-800/90 text-slate-200 hover:text-white shrink-0 cursor-pointer"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
 
-            <Link to="/" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-md group-hover:scale-105 transition">
-                <Zap className="w-5 h-5 stroke-[2.5]" />
+            <Link to="/" className="flex items-center gap-2.5 min-w-0 group">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+                <Zap className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
               </div>
-              <div>
-                <div className="font-display font-bold text-base sm:text-lg leading-none tracking-tight flex items-center gap-1.5">
-                  <span>전기기능사 합격 연구소</span>
-                  <span className="hidden sm:inline-block text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-400/30">
-                    NO-BASE LAB
-                  </span>
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5 hidden sm:block">
-                  기초 수학 · 전기 기초부터 CBT 실전까지 단계별 합격 플랫폼
-                </div>
-              </div>
+              <span className="font-display font-bold text-sm sm:text-base lg:text-lg tracking-tight whitespace-nowrap truncate">
+                전기기능사 합격 연구소
+              </span>
             </Link>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* 우측: 단일 행 액션 버튼 그룹 */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {location.pathname !== '/' && (
               <button
                 type="button"
                 onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/dashboard'))}
                 title={fromLabel ? `이전 강의로 돌아가기 (${fromLabel})` : '이전 페이지로 돌아가기'}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-300 text-xs font-bold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-300 text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">{fromLabel ? '이전 강의' : '이전 페이지'}</span>
+                <span className="hidden sm:inline">{fromLabel ? '이전 강의' : '이전'}</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={() => setSyncModalOpen(true)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
                 authUserEmail
                   ? 'bg-teal-500/20 border-teal-400/40 text-teal-200 hover:bg-teal-500/30'
                   : 'bg-white/10 border-white/15 text-slate-200 hover:bg-white/15'
@@ -259,16 +223,16 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               title="Supabase 클라우드 동기화"
             >
               {authUserEmail ? (
-                <Cloud className="w-4 h-4 text-teal-300" />
+                <Cloud className="w-4 h-4 text-teal-300 shrink-0" />
               ) : (
-                <CloudOff className="w-4 h-4 text-slate-300" />
+                <CloudOff className="w-4 h-4 text-slate-300 shrink-0" />
               )}
               <span className="hidden md:inline">
                 {authUserEmail
                   ? syncStatus === 'syncing'
-                    ? '동기화 중...'
-                    : '동기화됨 ✓'
-                  : '클라우드 동기화'}
+                    ? '동기화 중'
+                    : '동기화됨'
+                  : '동기화'}
               </span>
             </button>
 
@@ -277,11 +241,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 type="button"
                 onClick={() => navigate(getLessonRoute(lastLesson.subjectId, lastLesson.id))}
                 title={`최근 학습: ${lastLesson.chapterTitle} - ${lastLesson.title}`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm whitespace-nowrap shrink-0 transition cursor-pointer"
               >
                 <PlayCircle className="w-4 h-4 shrink-0" />
-                <span>진도 이어하기</span>
-                <span className="hidden md:inline text-xs font-semibold text-slate-900/80 max-w-[150px] truncate">
+                <span>이어하기</span>
+                <span className="hidden xl:inline text-xs font-semibold text-slate-900/80 max-w-[140px] truncate">
                   · {lastLesson.chapterTitle}
                 </span>
               </button>
@@ -292,7 +256,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 type="button"
                 onClick={hideHeader}
                 title="상단 메뉴 접기"
-                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition cursor-pointer"
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 shrink-0 transition cursor-pointer"
                 aria-label="상단 메뉴 접기"
               >
                 <ChevronUp className="w-4 h-4" />
