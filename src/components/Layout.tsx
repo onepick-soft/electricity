@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -50,9 +50,47 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     running: false,
     timeDisplay: '25:00',
   });
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [hoverHeaderOpen, setHoverHeaderOpen] = useState(false);
+  const hoverCloseTimerRef = useRef<number | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const fromLabel = (location.state as { fromLabel?: string } | null)?.fromLabel;
+
+  useEffect(() => {
+    const onScroll = () => {
+      const scrolled = window.scrollY >= 64;
+      setIsScrolled(scrolled);
+      if (!scrolled) {
+        setHoverHeaderOpen(false);
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (hoverCloseTimerRef.current) {
+        window.clearTimeout(hoverCloseTimerRef.current);
+      }
+    };
+  }, []);
+
+  const openHoverHeader = () => {
+    if (hoverCloseTimerRef.current) {
+      window.clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+    setHoverHeaderOpen(true);
+  };
+
+  const scheduleCloseHoverHeader = () => {
+    if (hoverCloseTimerRef.current) {
+      window.clearTimeout(hoverCloseTimerRef.current);
+    }
+    hoverCloseTimerRef.current = window.setTimeout(() => {
+      setHoverHeaderOpen(false);
+    }, 220);
+  };
 
   const handleTogglePomodoro = (closeDrawer = false) => {
     if (!pomoVisible || !pomoExpanded) {
@@ -144,87 +182,115 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     },
   ];
 
+  const headerContent = (
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
+      {/* 좌측: 모바일 메뉴 버튼 + 브랜드 타이틀 */}
+      <div className="flex items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label="메뉴 열기"
+          className="lg:hidden p-2 rounded-xl bg-slate-800/90 text-slate-200 hover:text-white shrink-0 cursor-pointer"
+        >
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+
+        <Link to="/" className="flex items-center gap-2.5 min-w-0 group">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
+            <Zap className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
+          </div>
+          <span className="font-display font-bold text-sm sm:text-base lg:text-lg tracking-tight whitespace-nowrap truncate">
+            전기기능사 합격 연구소
+          </span>
+        </Link>
+      </div>
+
+      {/* 우측: 단일 행 액션 버튼 그룹 */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {location.pathname !== '/' && (
+          <button
+            type="button"
+            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/dashboard'))}
+            title={fromLabel ? `이전 강의로 돌아가기 (${fromLabel})` : '이전 페이지로 돌아가기'}
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-300 text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">{fromLabel ? '이전 강의' : '이전'}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setSyncModalOpen(true)}
+          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+            authUserEmail
+              ? 'bg-teal-500/20 border-teal-400/40 text-teal-200 hover:bg-teal-500/30'
+              : 'bg-white/10 border-white/15 text-slate-200 hover:bg-white/15'
+          }`}
+          title="Supabase 클라우드 동기화"
+        >
+          {authUserEmail ? (
+            <Cloud className="w-4 h-4 text-teal-300 shrink-0" />
+          ) : (
+            <CloudOff className="w-4 h-4 text-slate-300 shrink-0" />
+          )}
+          <span className="hidden md:inline">
+            {authUserEmail
+              ? syncStatus === 'syncing'
+                ? '동기화 중'
+                : '동기화됨'
+              : '동기화'}
+          </span>
+        </button>
+
+        {lastLesson && (
+          <button
+            type="button"
+            onClick={() => navigate(getLessonRoute(lastLesson.subjectId, lastLesson.id))}
+            title={`최근 학습: ${lastLesson.chapterTitle} - ${lastLesson.title}`}
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm whitespace-nowrap shrink-0 transition cursor-pointer"
+          >
+            <PlayCircle className="w-4 h-4 shrink-0" />
+            <span>이어하기</span>
+            <span className="hidden xl:inline text-xs font-semibold text-slate-900/80 max-w-[140px] truncate">
+              · {lastLesson.chapterTitle}
+            </span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
   // 실전 CBT 풀이 화면일 때 집중력을 높이는 상단 간소화 지원도 유지하면서 언제든 이동 가능
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f7fb] text-slate-900">
-      {/* 메인 헤더 (페이지 최상단 y=0에만 자연스럽게 배치) */}
-      <header className="relative z-40 bg-[#0b192c] text-white border-b border-slate-800 shadow-sm">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
-          {/* 좌측: 모바일 메뉴 버튼 + 브랜드 타이틀 */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="메뉴 열기"
-              className="lg:hidden p-2 rounded-xl bg-slate-800/90 text-slate-200 hover:text-white shrink-0 cursor-pointer"
-            >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+      {/* 스크롤된 상태에서 화면 맨 위 가장자리에 마우스를 올리면 상단 메뉴가 내려오는 감지 영역 */}
+      {isScrolled && !hoverHeaderOpen && (
+        <div
+          onMouseEnter={openHoverHeader}
+          className="fixed top-0 inset-x-0 h-3.5 z-50"
+          aria-hidden="true"
+        />
+      )}
 
-            <Link to="/" className="flex items-center gap-2.5 min-w-0 group">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition">
-                <Zap className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              </div>
-              <span className="font-display font-bold text-sm sm:text-base lg:text-lg tracking-tight whitespace-nowrap truncate">
-                전기기능사 합격 연구소
-              </span>
-            </Link>
-          </div>
-
-          {/* 우측: 단일 행 액션 버튼 그룹 */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {location.pathname !== '/' && (
-              <button
-                type="button"
-                onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/dashboard'))}
-                title={fromLabel ? `이전 강의로 돌아가기 (${fromLabel})` : '이전 페이지로 돌아가기'}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-300 text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">{fromLabel ? '이전 강의' : '이전'}</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setSyncModalOpen(true)}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
-                authUserEmail
-                  ? 'bg-teal-500/20 border-teal-400/40 text-teal-200 hover:bg-teal-500/30'
-                  : 'bg-white/10 border-white/15 text-slate-200 hover:bg-white/15'
-              }`}
-              title="Supabase 클라우드 동기화"
-            >
-              {authUserEmail ? (
-                <Cloud className="w-4 h-4 text-teal-300 shrink-0" />
-              ) : (
-                <CloudOff className="w-4 h-4 text-slate-300 shrink-0" />
-              )}
-              <span className="hidden md:inline">
-                {authUserEmail
-                  ? syncStatus === 'syncing'
-                    ? '동기화 중'
-                    : '동기화됨'
-                  : '동기화'}
-              </span>
-            </button>
-
-            {lastLesson && (
-              <button
-                type="button"
-                onClick={() => navigate(getLessonRoute(lastLesson.subjectId, lastLesson.id))}
-                title={`최근 학습: ${lastLesson.chapterTitle} - ${lastLesson.title}`}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm whitespace-nowrap shrink-0 transition cursor-pointer"
-              >
-                <PlayCircle className="w-4 h-4 shrink-0" />
-                <span>이어하기</span>
-                <span className="hidden xl:inline text-xs font-semibold text-slate-900/80 max-w-[140px] truncate">
-                  · {lastLesson.chapterTitle}
-                </span>
-              </button>
-            )}
-          </div>
+      {/* 상단 호버 시 내려오는 오버레이 상단 메뉴 */}
+      {isScrolled && (
+        <div
+          onMouseEnter={openHoverHeader}
+          onMouseLeave={scheduleCloseHoverHeader}
+          className={`fixed top-0 inset-x-0 z-50 bg-[#0b192c]/95 backdrop-blur-md text-white border-b border-slate-800 shadow-xl transition-all duration-200 ${
+            hoverHeaderOpen
+              ? 'translate-y-0 opacity-100'
+              : '-translate-y-full opacity-0 pointer-events-none'
+          }`}
+        >
+          {headerContent}
         </div>
+      )}
+
+      {/* 메인 헤더 (페이지 최상단 y=0에 자연스럽게 배치) */}
+      <header className="relative z-40 bg-[#0b192c] text-white border-b border-slate-800 shadow-sm">
+        {headerContent}
       </header>
 
       {/* 본문 레이아웃 (좌측 도면형 사이드바 + 우측 메인 영역) */}
