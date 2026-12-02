@@ -883,8 +883,17 @@ export const REGULAR_LESSONS: Lesson[] = [
     analogyTitle: '공구 이름에 이미 힌트가 숨어 있다!',
     analogyBody:
       '금속관을 자르고 나면 안쪽에 날카로운 거스러미가 생기는데, 피복이 찢어지지 않게 안쪽을 매끈하게 다듬는 공구가 "리머(Reamer)"이고, 금속관을 예쁘게 구부리는 공구가 "파이프 벤더(히키, Hickey)"입니다!',
-    visualizer: 'none',
+    visualizer: 'kec-wire-colors',
     diagramCaption: '[KEC 필수 암기] 3상 4선식 도체 색상: L1(갈색) · L2(흑색) · L3(회색) · 중성선 N(청색) · 보호도체 PE(녹색-노란색 교차)',
+    referenceImages: [
+      {
+        src: './images/lessons/wire-stripper.jpg',
+        title: '실물 전기공구 · 와이어 스트리퍼 (전선 피복 벗기기)',
+        caption:
+          '전선 굵기(AWG/mm²)에 맞는 홈에 끼워 구리 심선에 흠집을 내지 않고 바깥 절연 피복만 깔끔하게 벗겨내는 필수 현장 공구입니다.',
+        source: 'Wikimedia Commons',
+      },
+    ],
     coreConcepts: [
       {
         term: 'KEC 배선 도체 색상 식별',
@@ -949,7 +958,7 @@ export const REGULAR_LESSONS: Lesson[] = [
     analogyTitle: '파이프 안이 꽉 막히면 전선을 못 뽑는다!',
     analogyBody:
       '전선관 안에 전선을 100% 빽빽하게 채워 넣으면 열도 안 빠지고 나중에 수리할 때 전선을 뺄 수가 없습니다. 그래서 관 단면적의 32%(동일 굵기 직선 짧은 구간은 48%) 이하로만 여유 있게 넣도록 규정하고 있습니다.',
-    visualizer: 'none',
+    visualizer: 'kec-voltage-conduit',
     diagramCaption: '[KEC 개정 핵심] 저압: 교류 1,000V 이하 · 직류 1,500V 이하  |  고압: 저압 초과 ~ 7,000V 이하  |  특고압: 7,000V 초과',
     coreConcepts: [
       {
@@ -1017,6 +1026,15 @@ export const REGULAR_LESSONS: Lesson[] = [
       '정상일 때는 전선으로 들어간 전류(10A)와 돌아나오는 전류(10A)가 똑같습니다. 만약 세탁기에서 전기가 새어 사람 몸을 통해 땅으로 0.03A가 빠져나가면 돌아오는 전류가 9.97A가 되겠죠? 누전차단기 안의 영상변류기(ZCT)가 이 0.03A(30mA) 차이를 즉시 포착해 0.03초 안에 전기를 탁 끊어 감전을 막아줍니다!',
     visualizer: 'earth-leakage',
     diagramCaption: '아래 누전·접지 시뮬레이터에서 [정상 운전]과 [누전 발생 테스트] 버튼을 눌러 차단기가 동작하는 과정을 직접 확인하세요!',
+    referenceImages: [
+      {
+        src: './images/lessons/rcd-breaker.jpg',
+        title: '실물 누전차단기(ELB / RCD) — 감도전류 0.03A(30mA) & 주황색 테스트(T) 버튼',
+        caption:
+          '실제 누전차단기 전면에는 정격감도전류 "IΔn 0.03A (= 30mA)"가 적혀 있고, 오른쪽 위 주황색 T(테스트) 버튼을 한 달에 한 번 눌러 정상 차단 여부를 점검합니다!',
+        source: 'Wikimedia Commons',
+      },
+    ],
     coreConcepts: [
       {
         term: 'KEC 접지시스템 분류',
@@ -1081,7 +1099,7 @@ export const REGULAR_LESSONS: Lesson[] = [
     analogyTitle: '텐트 폴대 박기(매설 깊이)와 당김줄(지선)',
     analogyBody:
       '캠핑 텐트 기둥이 바람에 쓰러지지 않으려면 땅에 깊이 박고(전주 길이의 1/6 이상) 반대쪽으로 튼튼한 와이어 줄(지선, 도로 횡단 시 높이 5m 이상)을 당겨 매야 합니다!',
-    visualizer: 'none',
+    visualizer: 'pole-guywire-sag',
     diagramCaption: '전주 매설 깊이: 전장 15m 이하일 때 전체 길이의 1/6 이상!  |  지선 안전율: 2.5 이상 (최소 소선 3가닥 이상 연선)',
     coreConcepts: [
       {
@@ -1147,7 +1165,7 @@ export const REGULAR_LESSONS: Lesson[] = [
     analogyTitle: '무거운 트럭이 지나가는 땅은 더 깊게 묻어야 안전하다!',
     analogyBody:
       '인도나 화단처럼 무거운 차가 지나가지 않는 땅은 0.6m(60cm)만 묻어도 안전하지만, 트럭이 쌩쌩 달리는 차도 아래는 압력을 받으므로 KEC 기준 1.0m 이상 깊숙이 묻어야 케이블이 눌리지 않습니다!',
-    visualizer: 'none',
+    visualizer: 'underground-depth',
     diagramCaption: '[KEC 지중전선 직접매설 깊이] 차량·중량물 압력 우려 장소: 1.0m 이상 (구 1.2m에서 개정!)  |  기타 일반 장소: 0.6m 이상',
     coreConcepts: [
       {

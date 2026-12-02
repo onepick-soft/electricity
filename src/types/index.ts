@@ -43,6 +43,11 @@ export type VisualizerType =
   | 'transformer'
   | 'induction-motor'
   | 'earth-leakage'
+  | 'kec-wire-colors'
+  | 'kec-voltage-conduit'
+  | 'pole-guywire-sag'
+  | 'underground-depth'
+  | 'electron-vs-current'
   | 'none';
 
 // 기획서 5장: 9단계 강의·학습 콘텐츠 템플릿 완벽 준수

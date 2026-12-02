@@ -3,6 +3,13 @@ import { Activity, AlertTriangle, CheckCircle2, RefreshCw, ShieldCheck, Sliders,
 import { VisualizerType } from '../types';
 import { MagicTriangleSvg } from './MagicTriangleSvg';
 import { RightTriangleVisualizer } from './RightTriangleVisualizer';
+import {
+  ElectronVsCurrentVisualizer,
+  KecVoltageConduitVisualizer,
+  KecWireColorsVisualizer,
+  PoleGuywireSagVisualizer,
+  UndergroundDepthVisualizer,
+} from './FacilityVisualizers';
 
 interface ElectricVisualizerProps {
   type: VisualizerType;
@@ -67,6 +74,26 @@ export const ElectricVisualizer: React.FC<ElectricVisualizerProps> = ({ type, ca
 
   if (type === 'right-triangle') {
     return <RightTriangleVisualizer />;
+  }
+
+  if (type === 'kec-wire-colors') {
+    return <KecWireColorsVisualizer />;
+  }
+
+  if (type === 'kec-voltage-conduit') {
+    return <KecVoltageConduitVisualizer />;
+  }
+
+  if (type === 'pole-guywire-sag') {
+    return <PoleGuywireSagVisualizer />;
+  }
+
+  if (type === 'underground-depth') {
+    return <UndergroundDepthVisualizer />;
+  }
+
+  if (type === 'electron-vs-current') {
+    return <ElectronVsCurrentVisualizer />;
   }
 
   // ========== 1. 옴의 법칙 & 수압 비유 ==========

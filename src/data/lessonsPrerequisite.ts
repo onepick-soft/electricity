@@ -571,7 +571,7 @@ export const PREREQUISITE_LESSONS: Lesson[] = [
     analogyTitle: '파이프 속을 가득 채운 구슬 밀기',
     analogyBody:
       '구리 전선 안에는 이미 자유전자라는 구슬들이 가득 차 있습니다. 건전지를 연결해 뒤에서 구슬 하나를 밀면, 앞쪽 구슬도 동시에 밀려 나와 스위치를 켜자마자 전구에 불이 즉시 켜집니다!',
-    visualizer: 'none',
+    visualizer: 'electron-vs-current',
     diagramCaption: '핵심 구분: 전류의 방향은 (+)극 → (-)극  |  전자의 실제 이동은 (-)극 → (+)극',
     coreConcepts: [
       {

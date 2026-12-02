@@ -413,7 +413,7 @@ export const PomodoroTimer: React.FC<PomodoroTimerProps> = ({
           style={{
             backgroundColor: `rgba(11, 25, 44, ${Math.max(0.25, bodyOpacity * 0.96)})`,
           }}
-          className="w-[310px] sm:w-[330px] rounded-3xl backdrop-blur-md text-white border border-slate-700/80 shadow-2xl overflow-hidden animate-rise"
+          className="w-77.5 sm:w-82.5 rounded-3xl backdrop-blur-md text-white border border-slate-700/80 shadow-2xl overflow-hidden animate-rise"
         >
           {/* 상단 메뉴바는 투명도와 무관하게 항상 선명하게 유지 */}
           <div className="px-4 py-3 bg-[#0b192c] border-b border-white/15 flex items-center justify-between gap-2">
