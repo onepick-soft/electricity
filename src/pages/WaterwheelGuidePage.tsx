@@ -224,14 +224,14 @@ export const WaterwheelGuidePage: React.FC = () => {
 
             {/* 호스 (전선) 외곽 + 흐르는 물줄기(전류 A) */}
             <path
-              d="M 188 106 L 348 106 Q 388 106 388 140 L 388 158"
+              d="M 188 106 L 360 106 Q 400 106 400 140 L 400 158"
               fill="none"
               stroke="#1e3a5f"
               strokeWidth={hoseWidth + 8}
               strokeLinecap="round"
             />
             <path
-              d="M 188 106 L 348 106 Q 388 106 388 140 L 388 158"
+              d="M 188 106 L 360 106 Q 400 106 400 140 L 400 158"
               fill="none"
               stroke="#38bdf8"
               strokeWidth={hoseWidth}
@@ -265,14 +265,14 @@ export const WaterwheelGuidePage: React.FC = () => {
               약 {activeCurrent.toFixed(2)} A
             </text>
 
-            {/* 물레방아 (전력 W) */}
+            {/* 물레방아 (전력 W — 왼쪽에서 떨어지는 물에 밀려 반시계 방향으로 회전) */}
             <g transform="translate(445, 166)">
               <g>
                 <animateTransform
                   attributeName="transform"
                   type="rotate"
                   from="0 0 0"
-                  to="360 0 0"
+                  to="-360 0 0"
                   dur={`${spinDurationSec}s`}
                   repeatCount="indefinite"
                 />
