@@ -182,7 +182,14 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({ open, onClose })
                           ? '오류 발생'
                           : '최신 상태 동기화됨'}
                     </strong>
-                    {lastSyncedAt && ` · 최근 동기화: ${lastSyncedAt.slice(11, 19)}`}
+                    {lastSyncedAt &&
+                      ` · 최근 동기화: ${new Intl.DateTimeFormat('ko-KR', {
+                        timeZone: 'Asia/Seoul',
+                        hour12: false,
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                      }).format(new Date(lastSyncedAt))} (KST)`}
                   </div>
                 </div>
               </div>
