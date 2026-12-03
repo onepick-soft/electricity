@@ -267,16 +267,17 @@ export const KecVoltageConduitVisualizer: React.FC = () => {
   );
 };
 
-// 3. 전봇대(전주) 매설 깊이(1/6) + 지선 + 전선 처짐(이도) 인터랙티브 SVG (fac-4)
+// 3. 전봇대(전주) 매설 깊이(1/6) + 전선 이도(처짐) + 도로 횡단 수평지선 도해 (fac-4)
 export const PoleGuywireSagVisualizer: React.FC = () => {
   const [poleLen, setPoleLen] = useState<12 | 15>(12);
   const burialDepth = +(poleLen / 6).toFixed(1);
+  const aboveGround = +(poleLen - burialDepth).toFixed(1);
 
   return (
     <div className="rounded-2xl overflow-hidden border border-slate-800 bg-[#0b192c] text-white shadow-lg p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-display font-bold text-sm text-amber-300">
-          🏗️ 전주 매설 깊이(1/6) · 지선 · 전선 이도(처짐) 도해
+          🏗️ 전주 매설 깊이(1/6) · 전선 이도 · 도로 횡단 수평지선 도해
         </span>
         <div className="flex items-center gap-1.5 text-xs">
           {[12, 15].map((len) => (
@@ -296,48 +297,114 @@ export const PoleGuywireSagVisualizer: React.FC = () => {
         </div>
       </div>
 
-      <div className="rounded-xl bg-[#071120] border border-slate-800 p-3">
-        <svg viewBox="0 0 600 220" className="w-full h-auto max-h-[225px] select-none">
-          {/* 하늘 & 땅 경계 */}
-          <rect x="0" y="150" width="600" height="70" fill="#422006" fillOpacity="0.45" />
-          <line x1="0" y1="150" x2="600" y2="150" stroke="#A16207" strokeWidth="2.5" />
-          <text x="545" y="144" fill="#FDE68A" fontSize="11" fontWeight="700">
-            지표면
-          </text>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* 그림 ①: 전주 매설 깊이(1/6) & 전선 처짐(이도) */}
+        <div className="rounded-xl bg-[#071120] border border-slate-800 p-3 space-y-2">
+          <div className="text-xs font-mono-tech font-bold text-teal-300">
+            ① 전주 매설 깊이(전장의 1/6) & 전선 이도
+          </div>
+          <svg viewBox="0 0 420 215" className="w-full h-auto select-none">
+            {/* 하늘 & 땅 경계 (지표면 y=155, 전주 총길이 168px → 지상 140px(5/6), 지하 28px(1/6)) */}
+            <rect x="0" y="155" width="420" height="60" fill="#422006" fillOpacity="0.45" />
+            <line x1="0" y1="155" x2="420" y2="155" stroke="#A16207" strokeWidth="2.5" />
+            <text x="372" y="148" fill="#FDE68A" fontSize="11" fontWeight="700">
+              지표면
+            </text>
 
-          {/* 왼쪽 전주 */}
-          <rect x="175" y="28" width="16" height="172" rx="3" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.5" />
-          {/* 오른쪽 전주 */}
-          <rect x="445" y="28" width="16" height="172" rx="3" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.5" />
+            {/* 왼쪽 전주 (y=15 ~ y=183, 총 168px) */}
+            <rect x="78" y="15" width="14" height="168" rx="2" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.5" />
+            {/* 오른쪽 전주 */}
+            <rect x="328" y="15" width="14" height="168" rx="2" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.5" />
 
-          {/* 지선 (Guy wire) */}
-          <line x1="175" y1="54" x2="72" y2="150" stroke="#38BDF8" strokeWidth="2.5" strokeDasharray="6 3" />
-          <circle cx="72" cy="150" r="5" fill="#38BDF8" />
-          <text x="92" y="92" fill="#7DD3FC" fontSize="11" fontWeight="700">
-            지선 (안전율 2.5+)
-          </text>
-          <text x="72" y="108" fill="#BAE6FD" fontSize="10">
-            도로횡단 5m 이상
-          </text>
+            {/* 전체 길이 & 지상 치수 */}
+            <line x1="58" y1="15" x2="58" y2="155" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="3 3" />
+            <text x="52" y="88" fill="#CBD5E1" fontSize="10" fontWeight="700" textAnchor="end">
+              지상 {aboveGround}m
+            </text>
 
-          {/* 전선 처짐 (이도 D) */}
-          <line x1="191" y1="44" x2="445" y2="44" stroke="#64748B" strokeWidth="1.2" strokeDasharray="4 4" />
-          <path d="M 191 44 Q 318 108 445 44" fill="none" stroke="#F59E0B" strokeWidth="3" />
-          {/* 이도 화살표 */}
-          <line x1="318" y1="44" x2="318" y2="75" stroke="#F43F5E" strokeWidth="2" />
-          <text x="318" y="98" fill="#FDA4AF" fontSize="12" fontWeight="800" textAnchor="middle">
-            이도(처짐) D = WS² / 8T
-          </text>
-          <text x="318" y="34" fill="#94A3B8" fontSize="11" fontWeight="700" textAnchor="middle">
-            경간 S (전봇대 사이 거리)
-          </text>
+            {/* 전선 처짐 (이도 D) */}
+            <line x1="92" y1="36" x2="328" y2="36" stroke="#64748B" strokeWidth="1.2" strokeDasharray="4 4" />
+            <path d="M 92 36 Q 210 100 328 36" fill="none" stroke="#F59E0B" strokeWidth="3" />
+            <line x1="210" y1="36" x2="210" y2="68" stroke="#F43F5E" strokeWidth="2" />
+            <text x="210" y="26" fill="#94A3B8" fontSize="10.5" fontWeight="700" textAnchor="middle">
+              경간 S (전봇대 사이 거리)
+            </text>
+            <text x="210" y="92" fill="#FDA4AF" fontSize="11.5" fontWeight="800" textAnchor="middle">
+              이도(처짐) D = WS² / 8T
+            </text>
 
-          {/* 매설 깊이 치수 표시 */}
-          <line x1="205" y1="150" x2="205" y2="200" stroke="#14B8A6" strokeWidth="2.5" />
-          <text x="215" y="176" fill="#5EEAD4" fontSize="12" fontWeight="800">
-            땅속 매설 깊이 = {poleLen}m × 1/6 = {burialDepth}m 이상
-          </text>
-        </svg>
+            {/* 매설 깊이 1/6 치수선 */}
+            <line x1="104" y1="155" x2="104" y2="183" stroke="#14B8A6" strokeWidth="2.5" />
+            <line x1="98" y1="155" x2="110" y2="155" stroke="#14B8A6" strokeWidth="2" />
+            <line x1="98" y1="183" x2="110" y2="183" stroke="#14B8A6" strokeWidth="2" />
+            <text x="116" y="174" fill="#5EEAD4" fontSize="11.5" fontWeight="800">
+              매설 깊이 = {poleLen}m × 1/6 = {burialDepth}m 이상
+            </text>
+          </svg>
+        </div>
+
+        {/* 그림 ②: 도로 횡단 수평지선 (높이 5m 이상) */}
+        <div className="rounded-xl bg-[#071120] border border-slate-800 p-3 space-y-2">
+          <div className="text-xs font-mono-tech font-bold text-sky-300">
+            ② 도로 횡단 수평지선 (높이 5m 이상 · 안전율 2.5+)
+          </div>
+          <svg viewBox="0 0 420 215" className="w-full h-auto select-none">
+            {/* 왼쪽 인도 - 가운데 도로(낮은 단차) - 오른쪽 인도 */}
+            <path
+              d="M 20 148 L 128 148 L 140 164 L 270 164 L 282 148 L 400 148"
+              fill="none"
+              stroke="#B45309"
+              strokeWidth="3"
+            />
+            <line x1="142" y1="164" x2="268" y2="164" stroke="#E2E8F0" strokeWidth="5" />
+            <text x="72" y="172" fill="#FDE68A" fontSize="11.5" fontWeight="700" textAnchor="middle">
+              인도
+            </text>
+            <text x="205" y="186" fill="#FFFFFF" fontSize="12" fontWeight="800" textAnchor="middle">
+              도로
+            </text>
+            <text x="330" y="172" fill="#FDE68A" fontSize="11.5" fontWeight="700" textAnchor="middle">
+              인도
+            </text>
+
+            {/* 본 전주 (왼쪽 인도) & 지선주 (오른쪽 인도) */}
+            <rect x="86" y="34" width="12" height="114" rx="2" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.5" />
+            <rect x="304" y="34" width="12" height="114" rx="2" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.5" />
+
+            {/* 왼쪽 가공전선 인입 표현 */}
+            <path d="M 12 46 Q 48 52 84 44" fill="none" stroke="#F59E0B" strokeWidth="2.2" />
+            <polygon points="86,44 76,40 78,48" fill="#F59E0B" />
+
+            {/* 도로 위 수평지선 */}
+            <line x1="98" y1="44" x2="304" y2="44" stroke="#38BDF8" strokeWidth="3" />
+            <text x="201" y="32" fill="#7DD3FC" fontSize="12.5" fontWeight="800" textAnchor="middle">
+              수평지선
+            </text>
+
+            {/* 높이 5m 이상 양방향 화살표 */}
+            <line x1="162" y1="48" x2="162" y2="158" stroke="#FBBF24" strokeWidth="2" />
+            <polygon points="162,45 157,55 167,55" fill="#FBBF24" />
+            <polygon points="162,162 157,152 167,152" fill="#FBBF24" />
+            <text x="172" y="96" fill="#FDE68A" fontSize="12.5" fontWeight="800">
+              높이 5[m] 이상
+            </text>
+
+            {/* 오른쪽 지선주 뒤 보통지선 (땅 고정) */}
+            <line x1="316" y1="44" x2="384" y2="148" stroke="#38BDF8" strokeWidth="2.5" strokeDasharray="5 3" />
+            <circle cx="384" cy="148" r="4.5" fill="#38BDF8" />
+            <text x="366" y="88" fill="#BAE6FD" fontSize="10" fontWeight="700" textAnchor="middle">
+              지선
+            </text>
+            <text x="368" y="102" fill="#94A3B8" fontSize="9.5" textAnchor="middle">
+              (안전율 2.5+)
+            </text>
+
+            {/* 하단 예외 주석 */}
+            <text x="210" y="206" fill="#CBD5E1" fontSize="11" fontWeight="700" textAnchor="middle">
+              ※ 교통에 지장이 없는 경우 : 4.5[m] 이상
+            </text>
+          </svg>
+        </div>
       </div>
     </div>
   );
