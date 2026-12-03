@@ -59,6 +59,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const fromLabel = (location.state as { fromLabel?: string } | null)?.fromLabel;
 
   useEffect(() => {
+    // 용어 사전 특정 용어 점프(?term=...)를 제외한 모든 페이지·단원 이동 시 스크롤 최상단(y=0)으로 초기화
+    if (location.pathname === '/glossary' && location.search.includes('term=')) {
+      return;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
     const onScroll = () => {
       const scrolled = window.scrollY >= 64;
       setIsScrolled(scrolled);
