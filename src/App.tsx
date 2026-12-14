@@ -8,6 +8,7 @@ import { CourseStudyPage } from './pages/CourseStudyPage';
 import { WaterwheelGuidePage } from './pages/WaterwheelGuidePage';
 import { SymbolUnitGuidePage } from './pages/SymbolUnitGuidePage';
 import { CoreVocabPage } from './pages/CoreVocabPage';
+import { ElectricBasicsGuidePage } from './pages/ElectricBasicsGuidePage';
 import { BasicTermsPage } from './pages/BasicTermsPage';
 import { BasicFormulasPage } from './pages/BasicFormulasPage';
 import { FormulaPage } from './pages/FormulaPage';
@@ -30,6 +31,7 @@ export const App: React.FC = () => {
             <Route path="/start/waterwheel" element={<WaterwheelGuidePage />} />
             <Route path="/start/symbol-unit" element={<SymbolUnitGuidePage />} />
             <Route path="/start/core-vocab" element={<CoreVocabPage />} />
+            <Route path="/start/electric-guide" element={<ElectricBasicsGuidePage />} />
             <Route path="/start/basic-terms" element={<BasicTermsPage />} />
             <Route path="/start/math-basics" element={<CourseStudyPage subjectId="math-basics" />} />
             <Route

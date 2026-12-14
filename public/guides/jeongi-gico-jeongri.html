@@ -1,0 +1,1624 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>전기 기초 정리</title>
+<style>
+  :root{
+    --bg:#e9eef5; --card:#ffffff; --card2:#f2f6fb; --ink:#0f1b2d; --muted:#54657c;
+    --line:#d3dde9; --amber:#d97706; --amber-bg:#fdf3e0; --blue:#1d5fd6; --blue-bg:#e7effc;
+    --cyan:#0e7c9c; --cyan-bg:#e2f3f8; --red:#c62f2f; --red-bg:#fbeaea;
+    --green:#177a4c; --green-bg:#e4f4ec; --violet:#6d4fc2; --violet-bg:#efeafb;
+    --navy:#0b1526; --navy2:#12233f; --shadow:0 10px 30px rgba(15,35,65,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0f1a; --card:#121b2c; --card2:#0e1626; --ink:#e7eef8; --muted:#9db0c8;
+      --line:#243450; --amber:#f5a623; --amber-bg:#2b2110; --blue:#6ea8ff; --blue-bg:#14263f;
+      --cyan:#45c3e0; --cyan-bg:#0e2a36; --red:#ff7a72; --red-bg:#331a1a;
+      --green:#4cc38a; --green-bg:#12301f; --violet:#b79cff; --violet-bg:#241b40;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    line-height:1.65; font-size:16.5px; word-break:keep-all;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 18px 70px}
+  h1,h2,h3{line-height:1.25;letter-spacing:-.02em}
+  p{margin:.55em 0}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  button{font:inherit;cursor:pointer;min-height:40px}
+  input[type=range]{width:100%;min-height:36px;accent-color:var(--amber);cursor:pointer}
+  a{color:var(--blue)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    margin:18px 0 0;border-radius:26px;overflow:hidden;color:#eaf1fb;position:relative;
+    background:radial-gradient(900px 420px at 85% -10%,#1d3a66 0%,transparent 60%),
+               radial-gradient(700px 380px at -10% 110%,#3a2a08 0%,transparent 55%),
+               linear-gradient(150deg,var(--navy2),var(--navy) 70%);
+    box-shadow:var(--shadow);
+  }
+  .hero-in{padding:38px 34px 30px;position:relative;z-index:1}
+  .hero .kicker{color:#f5b94a;font-weight:700;font-size:.92rem;letter-spacing:.04em}
+  .hero h1{font-size:clamp(1.9rem,5.2vw,3.1rem);margin:.25em 0 .35em;font-weight:800}
+  .hero h1 .hl{color:#f5b94a}
+  .hero .lead{color:#b9c9de;max-width:640px;font-size:1.05rem;margin:0}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .hero-chips span{
+    font-family:"IBM Plex Mono",monospace;font-size:.92rem;font-weight:600;
+    border:1px solid #33507c;background:rgba(18,35,63,.65);color:#dbe7f7;
+    padding:7px 13px;border-radius:999px;
+  }
+  .hero-chips span b{color:#f5b94a;font-weight:700}
+  .hero-svg{display:block;width:100%;height:auto;margin-top:6px}
+
+  /* ---------- nav ---------- */
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
+  nav.toc a{
+    text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
+    padding:9px 15px;border-radius:999px;font-weight:600;font-size:.94rem;
+    display:inline-flex;align-items:center;min-height:40px;
+  }
+  nav.toc a:hover{border-color:var(--amber);color:var(--amber)}
+
+  /* ---------- sections ---------- */
+  section{margin-top:44px;scroll-margin-top:16px}
+  .sec-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+  .sec-num{
+    flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+    background:var(--navy);color:#f5b94a;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.05rem;
+  }
+  @media (prefers-color-scheme: dark){ .sec-num{background:#1b2c49} }
+  .sec-head h2{font-size:clamp(1.45rem,3.6vw,1.95rem);margin:4px 0 2px;font-weight:800}
+  .sec-head .sub{color:var(--muted);margin:0;font-size:.98rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-top:16px}
+  .card h3{margin:.2em 0 .4em;font-size:1.18rem}
+  .muted{color:var(--muted)}
+  .small{font-size:.92rem}
+  strong.key{color:var(--amber)}
+
+  .formula{
+    font-family:"IBM Plex Mono",monospace;font-weight:700;text-align:center;
+    font-size:clamp(1.25rem,4vw,1.8rem);letter-spacing:.01em;
+    background:var(--card2);border:1px dashed var(--line);border-radius:14px;
+    padding:18px 14px;margin:16px 0;
+  }
+  .formula .v{color:var(--blue)} .formula .i{color:var(--amber)}
+  .formula .r{color:var(--red)} .formula .p{color:var(--green)} .formula .f{color:var(--violet)}
+  .formula small{display:block;font-family:inherit;font-weight:500;font-size:.82rem;color:var(--muted);margin-top:8px;letter-spacing:0}
+
+  .callout{border-radius:14px;padding:16px 18px;margin:16px 0;font-size:.98rem}
+  .callout.amber{background:var(--amber-bg)} .callout.blue{background:var(--blue-bg)}
+  .callout.red{background:var(--red-bg)} .callout.green{background:var(--green-bg)}
+  .callout.violet{background:var(--violet-bg)} .callout.cyan{background:var(--cyan-bg)}
+  .callout p:first-child{margin-top:0}.callout p:last-child{margin-bottom:0}
+  .callout .tag{font-weight:800;margin-right:6px}
+
+  /* concept cards */
+  .concepts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
+  @media (max-width:680px){.concepts{grid-template-columns:1fr}}
+  .concept{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .concept .sym{font-family:"IBM Plex Mono",monospace;font-size:2.5rem;font-weight:700;line-height:1}
+  .concept h3{margin:10px 0 2px;font-size:1.25rem}
+  .concept .unit{color:var(--muted);font-size:.92rem;font-weight:600}
+  .concept .water{margin-top:12px;border-radius:12px;padding:11px 14px;font-size:.95rem;background:var(--card2)}
+  .concept ul{margin:12px 0 0;padding-left:1.15em}
+  .concept li{margin:.3em 0}
+  .c-blue .sym{color:var(--blue)} .c-amber .sym{color:var(--amber)}
+  .c-red .sym{color:var(--red)} .c-green .sym{color:var(--green)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .grid2 .card{margin-top:16px}
+
+  ul.tight{margin:.4em 0;padding-left:1.2em} ul.tight li{margin:.35em 0}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.97rem}
+  th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-size:.88rem;font-weight:700}
+  td .mono{font-weight:600;white-space:nowrap}
+  @media (max-width:560px){
+    table.resp th{display:none}
+    table.resp tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+    table.resp td{display:block;border:none;padding:2px 0}
+  }
+
+  /* sliders / calculators */
+  .calc{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+  .calc .row{margin:14px 0}
+  .calc label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;gap:10px;flex-wrap:wrap}
+  .calc label output{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--amber);font-size:1.05rem}
+  .calc-result{
+    display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;
+  }
+  .calc-result .res{
+    flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;text-align:center;
+  }
+  .calc-result .res .lab{color:var(--muted);font-size:.86rem;font-weight:700}
+  .calc-result .res .val{font-family:"IBM Plex Mono",monospace;font-size:1.55rem;font-weight:700;line-height:1.3}
+  .calc-result .res .val small{font-size:.95rem;color:var(--muted);font-weight:600}
+  .btn{
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:9px 18px;font-weight:700;
+  }
+  .btn:hover{border-color:var(--amber)}
+  .btn.on{background:var(--navy);color:#f5b94a;border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){.btn.on{background:#f5a623;color:#1a1206;border-color:#f5a623}}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  canvas.sim{width:100%;height:auto;display:block;background:var(--card2);border:1px solid var(--line);border-radius:16px;margin-top:14px}
+  .bar-track{height:20px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:6px}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#f5a623,#e05252);border-radius:8px;transition:width .25s ease}
+  @media (prefers-reduced-motion: reduce){.bar-fill{transition:none}}
+
+  /* kWh deep dive */
+  .step-chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:18px 0}
+  .step-chain .step{
+    flex:1 1 180px;background:var(--card2);border:1px solid var(--line);border-radius:14px;
+    padding:16px;text-align:center;
+  }
+  .step-chain .step .big{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.35rem;line-height:1.3}
+  .step-chain .step .cap{color:var(--muted);font-size:.9rem;margin-top:6px}
+  .step-chain .arrow{align-self:center;font-weight:800;color:var(--amber);font-size:1.3rem}
+  @media (max-width:680px){
+    .step-chain{flex-direction:column}
+    .step-chain .arrow{transform:rotate(90deg)}
+  }
+  .unit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0}
+  @media (max-width:680px){.unit-grid{grid-template-columns:1fr}}
+  .unit-box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .unit-box h4{margin:0 0 6px;font-size:1.05rem}
+  .unit-box .mono{font-weight:700}
+  .route-eq{
+    font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.02rem;
+    background:var(--card);border:1px dashed var(--line);border-radius:12px;
+    padding:13px 15px;margin:12px 0;text-align:center;overflow-wrap:anywhere;
+  }
+
+  /* mistake note */
+  .mistake-note{border-color:var(--amber)}
+  .tri-wrap{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin:18px 0}
+  .tri-wrap svg{flex:none;width:190px;max-width:60vw;height:auto}
+  .tri-rules{flex:1 1 280px;min-width:0}
+  .tri-rules table{margin:0}
+  .trap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+  @media (max-width:860px){.trap-grid{grid-template-columns:1fr}}
+  .trap{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .trap h4{margin:0 0 8px;font-size:1.02rem}
+  .trap p{font-size:.95rem}
+  .bad{color:var(--red);font-weight:700;text-decoration:line-through;text-decoration-thickness:2px}
+  .good{color:var(--green);font-weight:800}
+  .chant{
+    text-align:center;font-weight:800;font-size:clamp(1.05rem,3.6vw,1.35rem);line-height:1.5;
+    background:var(--amber-bg);border-radius:14px;padding:18px 16px;margin:18px 0;
+  }
+  .chant small{display:block;font-weight:600;font-size:.88rem;color:var(--muted);margin-top:6px}
+  details.retry{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:6px 18px;margin-top:10px}
+  details.retry summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:40px}
+  details.retry .ans{padding:2px 0 14px}
+  details.retry .ans p:first-child{margin-top:0}
+
+  /* quiz */
+  .quiz-q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-top:14px}
+  .quiz-q h3{margin:0 0 12px;font-size:1.08rem}
+  .quiz-opts{display:grid;gap:9px}
+  .quiz-opts button{
+    text-align:left;border:1px solid var(--line);background:var(--card2);color:var(--ink);
+    border-radius:12px;padding:13px 16px;font-weight:600;min-height:48px;
+  }
+  .quiz-opts button:hover{border-color:var(--amber)}
+  .quiz-opts button.right{background:var(--green-bg);border-color:var(--green)}
+  .quiz-opts button.wrong{background:var(--red-bg);border-color:var(--red)}
+  .quiz-fb{margin-top:12px;font-size:.96rem;display:none}
+  .quiz-fb.show{display:block}
+  #quizScore{font-weight:800;font-size:1.05rem;margin-top:18px}
+
+  footer{margin-top:56px;color:var(--muted);font-size:.92rem;text-align:center}
+  .toc-anchor{scroll-margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="hero-in">
+      <div class="kicker">초보자를 위한 전기 기초</div>
+      <h1>전기는 결국<br><span class="hl">전자가 움직이는 일</span>이에요</h1>
+      <p class="lead">전압이 밀고, 전류가 흐르고, 저항이 막고, 그 결과로 열과 빛과 움직임이 생겨요.
+      자석을 움직이면 전기가 만들어지고(발전기), 전기를 흘리면 자석이 돼요(모터).
+      이 한 장에 그 전부를 순서대로 정리했어요.</p>
+      <div class="hero-chips">
+        <span><b>V</b> = I × R</span>
+        <span><b>P</b> = V × I</span>
+        <span><b>Q</b> = I²Rt</span>
+        <span><b>ε</b> = N × ΔΦ/Δt</span>
+        <span>집 콘센트 <b>220V · 60Hz</b></span>
+      </div>
+    </div>
+    <svg class="hero-svg" viewBox="0 0 1060 120" aria-hidden="true">
+      <path id="wire1" d="M-10 78 H300 L340 40 L380 96 L420 40 L460 78 H1070" fill="none" stroke="#33507c" stroke-width="3"/>
+      <path d="M-10 78 H300 L340 40 L380 96 L420 40 L460 78 H1070" fill="none" stroke="#f5b94a" stroke-width="3" stroke-dasharray="2 26" stroke-linecap="round" opacity=".9">
+        <animate attributeName="stroke-dashoffset" from="280" to="0" dur="3.2s" repeatCount="indefinite"/>
+      </path>
+      <circle cx="760" cy="78" r="17" fill="none" stroke="#f5b94a" stroke-width="3"/>
+      <path d="M750 68 L770 88 M770 68 L750 88" stroke="#f5b94a" stroke-width="2.5"/>
+      <circle cx="760" cy="78" r="30" fill="#f5b94a" opacity=".12">
+        <animate attributeName="r" values="24;34;24" dur="2.4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values=".16;.06;.16" dur="2.4s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+  </header>
+
+  <nav class="toc" aria-label="목차">
+    <a href="#basics">1. 전압·전류·저항·전력</a>
+    <a href="#ohm">2. 옴의 법칙</a>
+    <a href="#power">3. 전력과 전기요금</a>
+    <a href="#mistakes">오답 노트</a>
+    <a href="#joule">4. 줄의 법칙 (열)</a>
+    <a href="#acdc">5. 직류와 교류</a>
+    <a href="#flux">6. 자속과 전자기 유도</a>
+    <a href="#faraday">7. 패러데이·렌츠 법칙</a>
+    <a href="#generator">8. 발전기와 인버터</a>
+    <a href="#summary">9. 공식 총정리·퀴즈</a>
+  </nav>
+
+  <!-- ================= 1. BASICS ================= -->
+  <section id="basics" class="toc-anchor">
+    <div class="sec-head">
+      <div class="sec-num">1</div>
+      <div>
+        <h2>먼저 네 가지만 잡으면 돼요</h2>
+        <p class="sub">전압 · 전류 · 저항 · 전력 — 물에 비유하면 한 번에 이해돼요</p>
+      </div>
+    </div>
+
+    <p>모든 물질은 원자로 이뤄져 있고, 원자 속에는 <strong>전자</strong>라는 아주 작은 입자가 있어요.
+    구리 같은 금속에서는 전자가 비교적 자유롭게 움직일 수 있는데, 이 전자가 한 방향으로 줄지어 이동하는 게 바로 <strong class="key">전류</strong>예요.
+    전자를 움직이게 미는 힘이 <strong class="key">전압</strong>, 움직임을 방해하는 게 <strong class="key">저항</strong>,
+    그리고 그 결과로 1초에 해내는 일의 양이 <strong class="key">전력</strong>이에요.</p>
+
+    <div class="concepts">
+      <article class="concept c-blue">
+        <div class="sym">V</div>
+        <h3>전압 <span class="unit">볼트 (V)</span></h3>
+        <p>전자를 <strong>미는 힘</strong>, 즉 전기의 압력이에요. 정확히는 전하 1쿨롱을 옮기는 데 드는 에너지예요 (1V = 1J/C). 전압은 두 지점 사이의 <em>차이</em>라서 "전위차"라고도 불러요.</p>
+        <div class="water">물 비유: <strong>수압</strong> — 물탱크가 높을수록 세게 밀어요</div>
+        <ul>
+          <li>건전지 1개 = 1.5V, USB = 5V, 자동차 배터리 = 12V</li>
+          <li>집 콘센트 = 220V (교류 실효값)</li>
+          <li>전압이 있어도 길이 끊겨 있으면 전류는 안 흘러요</li>
+        </ul>
+      </article>
+
+      <article class="concept c-amber">
+        <div class="sym">I</div>
+        <h3>전류 <span class="unit">암페어 (A)</span></h3>
+        <p>실제로 <strong>흐르는 전기의 양</strong>이에요. 1A는 1초에 1쿨롱의 전하가 지나가는 양으로, 전자로 치면 1초에 약 6.24×10¹⁸개가 지나가는 셈이에요.</p>
+        <div class="water">물 비유: <strong>흐르는 물의 양</strong> — 1초에 몇 리터가 지나가나</div>
+        <ul>
+          <li>휴대폰 충전 ≈ 1~2A, 헤어드라이어 ≈ 5~7A</li>
+          <li>에어컨 ≈ 10A 안팎</li>
+          <li>전류의 방향은 관습상 (+)극 → (−)극. 실제 전자는 반대 방향으로 움직여요</li>
+        </ul>
+      </article>
+
+      <article class="concept c-red">
+        <div class="sym">R</div>
+        <h3>저항 <span class="unit">옴 (Ω)</span></h3>
+        <p>전류의 흐름을 <strong>방해하는 정도</strong>예요. 전자가 원자와 부딪히며 에너지를 잃는 과정에서 생기고, 그 잃은 에너지는 열이 돼요.</p>
+        <div class="water">물 비유: <strong>수도꼭지를 얼마나 열었나</strong> / 호스가 얼마나 좁은가</div>
+        <ul>
+          <li>도체(구리·은): 저항이 작아 잘 흘러요</li>
+          <li>절연체(고무·플라스틱): 저항이 커서 거의 안 흘러요</li>
+          <li>선이 <strong>길수록·가늘수록</strong> 저항이 커져요</li>
+        </ul>
+      </article>
+
+      <article class="concept c-green">
+        <div class="sym">P</div>
+        <h3>전력 <span class="unit">와트 (W)</span></h3>
+        <p>1초에 전기가 해내는 <strong>일의 양(에너지 변환 속도)</strong>이에요. 전압이 세게 밀고 전류가 많이 흐를수록 커져요.</p>
+        <div class="water">물 비유: <strong>수압 × 물의 양</strong> — 물레방아를 돌리는 힘</div>
+        <ul>
+          <li>LED 전구 ≈ 10W, 냉장고 ≈ 100W대</li>
+          <li>전자레인지·에어컨 ≈ 1,000W(1kW) 안팎</li>
+          <li>전력 × 사용 시간 = 쓴 에너지(전력량, kWh)</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="callout blue">
+      <p><span class="tag">자주 헷갈리는 것</span>
+      "수압이 같으면 흐르는 물의 양도 같아야 하지 않나요?" — 아니에요. 수도꼭지를 조금만 열면 졸졸, 활짝 열면 콸콸 나오죠.
+      집 전압이 220V로 일정해도, 기기마다 저항이 달라서 먹는 전류가 다르고, 그래서 전기요금도 달라지는 거예요.</p>
+    </div>
+
+    <div class="card">
+      <h3>회로가 완성돼야 흘러요</h3>
+      <p>전기는 <strong>출발해서 돌아오는 닫힌 길(회로)</strong>이 있어야 계속 흘러요. 스위치를 끄면 길이 끊겨 전류가 0이 돼요.
+      반대로 저항이 거의 0인 길로 바로 연결되면 <strong>합선(쇼트)</strong>이 되어 전류가 폭발적으로 커지고, 전선이 타기 전에 차단기가 끊어줘요.</p>
+      <div class="grid2">
+        <div>
+          <p><strong>직렬 연결</strong> — 한 줄로 줄줄이. 전류는 어디서나 같고, 전압이 나눠져요. 하나가 끊기면 전부 꺼져요 (옛날 크리스마스 전구).</p>
+        </div>
+        <div>
+          <p><strong>병렬 연결</strong> — 갈림길로 나란히. 전압은 같고 전류가 나눠져요. 집 콘센트들이 전부 병렬이라, 하나를 꺼도 나머지는 그대로예요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. OHM ================= -->
+  <section id="ohm" class="toc-anchor">
+    <div class="sec-head">
+      <div class="sec-num">2</div>
+      <div>
+        <h2>옴의 법칙 — 셋의 관계</h2>
+        <p class="sub">전압·전류·저항 중 둘을 알면 나머지가 정해져요</p>
+      </div>
+    </div>
+
+    <div class="formula">
+      <span class="v">V</span> = <span class="i">I</span> × <span class="r">R</span>
+      &nbsp;&nbsp;·&nbsp;&nbsp; <span class="i">I</span> = <span class="v">V</span> ÷ <span class="r">R</span>
+      &nbsp;&nbsp;·&nbsp;&nbsp; <span class="r">R</span> = <span class="v">V</span> ÷ <span class="i">I</span>
+      <small>미는 힘이 셀수록 많이 흐르고, 막는 저항이 클수록 적게 흘러요</small>
+    </div>
+
+    <p>예를 들어 220V 콘센트에 저항 22Ω인 히터를 꽂으면 전류는 220 ÷ 22 = <strong>10A</strong>가 흘러요.
+    같은 콘센트에 저항 2,200Ω인 작은 충전기를 꽂으면 0.1A만 흘러요. 전압은 같은데 전류가 다른 이유가 이거예요.</p>
+
+    <div class="card">
+      <h3>직접 만져보기 — 회로 속 전류</h3>
+      <p class="muted small">전압과 저항 슬라이더를 움직여 보세요. 점(전자)이 움직이는 속도와 전구의 밝기가 전류·전력에 따라 달라져요.</p>
+      <canvas class="sim" id="ohmCanvas" width="960" height="340" aria-label="전압과 저항에 따라 전류가 변하는 회로 그림"></canvas>
+      <div class="calc">
+        <div class="row">
+          <label for="ohmV">전압 V <output id="ohmVOut">12 V</output></label>
+          <input type="range" id="ohmV" min="0" max="24" step="0.5" value="12">
+        </div>
+        <div class="row">
+          <label for="ohmR">저항 R <output id="ohmROut">6 Ω</output></label>
+          <input type="range" id="ohmR" min="1" max="24" step="0.5" value="6">
+        </div>
+        <div class="calc-result">
+          <div class="res"><div class="lab">전류 I = V ÷ R</div><div class="val" id="ohmI">2.0 <small>A</small></div></div>
+          <div class="res"><div class="lab">전력 P = V × I</div><div class="val" id="ohmP">24 <small>W</small></div></div>
+        </div>
+      </div>
+      <div class="callout amber">
+        <p><span class="tag">눈여겨볼 점</span>
+        전압을 2배로 하면 전류도 2배, 전력은 <strong>4배</strong>가 돼요. 저항을 절반으로 줄여도 마찬가지예요.
+        전력이 전압과 전류 양쪽에 걸려 있기 때문이에요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. POWER ================= -->
+  <section id="power" class="toc-anchor">
+    <div class="sec-head">
+      <div class="sec-num">3</div>
+      <div>
+        <h2>전력과 전기요금</h2>
+        <p class="sub">요금은 전압이 아니라 "쓴 에너지의 총량"으로 매겨요</p>
+      </div>
+    </div>
+
+    <div class="formula">
+      <span class="p">P</span> = <span class="v">V</span> × <span class="i">I</span>
+      &nbsp;&nbsp;·&nbsp;&nbsp; 전력량(kWh) = 전력(kW) × 시간(h)
+      <small>메모의 "P = V"에서 한 칸 더 — 전류 I까지 곱해야 전력이에요</small>
+    </div>
+
+    <p>집 전압은 220V로 일정하지만, 기기마다 먹는 전류가 달라요. 계량기는 전압 × 전류 × 시간을 재서
+    <strong>전력량(kWh)</strong>으로 요금을 매겨요. 1kWh는 1,000W짜리 기기를 1시간 쓴 양이에요.</p>
+
+    <table class="resp">
+      <tr><th>기기</th><th>전력</th><th>220V에서 전류</th><th>1시간 쓰면</th></tr>
+      <tr><td>LED 전구</td><td class="mono">10W</td><td class="mono">약 0.05A</td><td class="mono">0.01kWh</td></tr>
+      <tr><td>냉장고 (평균)</td><td class="mono">100W</td><td class="mono">약 0.45A</td><td class="mono">0.1kWh</td></tr>
+      <tr><td>전자레인지</td><td class="mono">1,000W</td><td class="mono">약 4.5A</td><td class="mono">1kWh</td></tr>
+      <tr><td>헤어드라이어</td><td class="mono">1,500W</td><td class="mono">약 6.8A</td><td class="mono">1.5kWh</td></tr>
+      <tr><td>에어컨 (강하게)</td><td class="mono">2,200W</td><td class="mono">약 10A</td><td class="mono">2.2kWh</td></tr>
+    </table>
+
+    <div class="card" id="kwh-deep">
+      <h3>10W를 1시간 쓰면 왜 0.01kWh일까 — 천천히 뜯어보기</h3>
+      <p>결론부터 말하면, <strong class="key">10W는 0.01kW</strong>이기 때문이에요.
+      여기에 1시간을 곱하면 0.01kW × 1시간 = <strong>0.01kWh</strong>가 돼요.
+      나눗셈이 숨어 있는 곳은 딱 한 군데, <strong>W를 kW로 바꿀 때 1,000으로 나누는 것</strong>뿐이에요.</p>
+
+      <div class="step-chain" aria-label="10W를 1시간 쓰면 0.01kWh가 되는 단계">
+        <div class="step">
+          <div class="big">10W</div>
+          <div class="cap">전구의 전력<br>지금 쓰는 속도</div>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="step">
+          <div class="big">10 ÷ 1,000<br>= 0.01kW</div>
+          <div class="cap">k(킬로)는 1,000이라는 뜻<br>W를 kW로 바꾸기</div>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="step">
+          <div class="big">0.01kW × 1시간<br>= 0.01kWh</div>
+          <div class="cap">속도에 시간을 곱하면<br>쓴 총량(전력량)</div>
+        </div>
+      </div>
+
+      <p>순서를 바꿔도 답은 같아요. 먼저 시간을 곱하면 10W × 1시간 = <strong>10Wh</strong>이고,
+      이걸 kWh로 바꾸려고 1,000으로 나누면 10 ÷ 1,000 = <strong>0.01kWh</strong>예요.
+      즉 <span class="mono"><strong>kWh = W × 시간(h) ÷ 1,000</strong></span>이라는 공식의 ÷1,000은
+      "시간 계산"이 아니라 <strong>"W·Wh를 kW·kWh로 바꾸는 단위 변환"</strong>이에요.</p>
+
+      <div class="unit-grid">
+        <div class="unit-box">
+          <h4>W(와트) — 속도계</h4>
+          <p><span class="mono">1W = 1초에 1J</span>을 쓰는 속도예요.
+          자동차의 <strong>속도(km/h)</strong>와 같아요. "지금 얼마나 빨리 쓰고 있나"만 말해요.</p>
+        </div>
+        <div class="unit-box">
+          <h4>Wh · kWh — 주행거리계</h4>
+          <p>속도에 시간을 곱한 <strong>총량</strong>이에요. 자동차의 <strong>달린 거리(km)</strong>와 같아요.
+          속도 60km/h로 1시간 달리면 60km인 것처럼, 10W로 1시간 쓰면 10Wh예요.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:26px">그럼 3,600은 왜 안 곱하나요?</h3>
+      <p>1W가 "1초에 1J"인 건 맞아요. 그래서 <strong>초 단위로</strong> 세면 3,600을 곱하는 게 맞아요.
+      다만 그때 나오는 단위는 kWh가 아니라 <strong>J(줄)</strong>이에요. 같은 양을 세는 방법이 두 가지인 거예요.</p>
+
+      <div class="grid2">
+        <div class="unit-box">
+          <h4>초로 세는 길 → 단위는 J</h4>
+          <div class="route-eq">10W × 3,600초 = 36,000J</div>
+          <p class="small">10W는 1초에 10J씩 써요. 1시간은 3,600초니까
+          10 × 3,600 = 36,000J을 쓴 거예요.</p>
+        </div>
+        <div class="unit-box">
+          <h4>시간으로 세는 길 → 단위는 Wh</h4>
+          <div class="route-eq">10W × 1시간 = 10Wh</div>
+          <p class="small">시간(h)으로 곱하면 답이 바로 Wh로 나와요.
+          1시간이라는 말 안에 이미 3,600초가 들어 있어요.</p>
+        </div>
+      </div>
+
+      <p>두 답은 <strong>같은 양</strong>이에요. <span class="mono"><strong>1Wh = 3,600J</strong></span>이라서
+      10Wh = 36,000J이거든요. 그러니까 kWh 공식에 3,600을 또 곱하면,
+      1시간 안에 들어 있는 3,600초를 <strong>두 번 세는 것</strong>이 돼요.</p>
+
+      <div class="callout amber">
+        <p><span class="tag">이렇게 기억하세요</span>
+        <strong>W × 초 = J</strong> &nbsp;·&nbsp; <strong>W × 시간 = Wh</strong> &nbsp;·&nbsp; <strong>Wh ÷ 1,000 = kWh</strong><br>
+        3,600은 "초 ↔ 시간"을 바꿀 때만 등장하고, 1,000은 "W ↔ kW"를 바꿀 때만 등장해요. 서로 다른 변환이에요.</p>
+      </div>
+
+      <table class="resp">
+        <tr><th>바꾸기</th><th>관계</th><th>왜</th></tr>
+        <tr><td>W ↔ kW</td><td class="mono">1kW = 1,000W</td><td>k(킬로) = 1,000</td></tr>
+        <tr><td>Wh ↔ kWh</td><td class="mono">1kWh = 1,000Wh</td><td>역시 k = 1,000</td></tr>
+        <tr><td>Wh ↔ J</td><td class="mono">1Wh = 3,600J</td><td>1W(1J/s)를 3,600초 쓴 양</td></tr>
+        <tr><td>kWh ↔ J</td><td class="mono">1kWh = 3,600,000J</td><td>1,000Wh × 3,600</td></tr>
+      </table>
+
+      <h3 style="margin-top:26px">1kWh는 이렇게도 만들 수 있어요</h3>
+      <p>전력량이 "전력 × 시간"이라서, 약하게 오래 써도 세게 짧게 써도 같은 1kWh가 돼요.</p>
+      <table class="resp">
+        <tr><th>기기 전력</th><th>사용 시간</th><th>계산</th><th>전력량</th></tr>
+        <tr><td class="mono">10W</td><td>100시간</td><td class="mono">10 × 100 ÷ 1,000</td><td class="mono">1kWh</td></tr>
+        <tr><td class="mono">100W</td><td>10시간</td><td class="mono">100 × 10 ÷ 1,000</td><td class="mono">1kWh</td></tr>
+        <tr><td class="mono">1,000W (1kW)</td><td>1시간</td><td class="mono">1,000 × 1 ÷ 1,000</td><td class="mono">1kWh</td></tr>
+        <tr><td class="mono">2,000W (2kW)</td><td>30분 (0.5시간)</td><td class="mono">2,000 × 0.5 ÷ 1,000</td><td class="mono">1kWh</td></tr>
+      </table>
+      <p class="small muted">그래서 10W 전구는 1시간에 0.01kWh, 100시간을 켜야 겨우 1kWh예요.
+      반대로 2,000W 히터는 30분만 켜도 1kWh를 써요. 요금을 크게 만드는 건 보통 "센 기기를 오래" 쓰는 쪽이에요.</p>
+
+      <h3 style="margin-top:26px">직접 바꿔보기 — W와 시간을 움직이면</h3>
+      <div class="calc">
+        <div class="row">
+          <label for="deepW">전력 <output id="deepWOut">10 W</output></label>
+          <input type="range" id="deepW" min="10" max="2000" step="10" value="10">
+        </div>
+        <div class="row">
+          <label for="deepH">사용 시간 <output id="deepHOut">1 시간</output></label>
+          <input type="range" id="deepH" min="0.5" max="100" step="0.5" value="1">
+        </div>
+        <div class="route-eq" id="deepStep">10W ÷ 1,000 = 0.01kW × 1시간 = 0.01kWh</div>
+        <div class="calc-result">
+          <div class="res"><div class="lab">전력량 (Wh)</div><div class="val" id="deepWh">10 <small>Wh</small></div></div>
+          <div class="res"><div class="lab">전력량 (kWh)</div><div class="val" id="deepKwh">0.01 <small>kWh</small></div></div>
+          <div class="res"><div class="lab">같은 양을 줄(J)로</div><div class="val" id="deepJ">36,000 <small>J</small></div></div>
+        </div>
+        <p class="small muted" id="deepNote">초로 세면 10W × 3,600초 = 36,000J — 시간으로 센 10Wh와 같은 양이에요.</p>
+      </div>
+
+      <h3 style="margin-top:26px">그래서 전기요금은 어떻게 매겨지나요?</h3>
+      <p>집 계량기는 전압이나 전류를 따로 청구하지 않고, <strong class="key">지금까지 쓴 kWh의 누적</strong>을 세요.
+      한 달 동안 늘어난 kWh가 그달 사용량이고, 요금은 크게
+      <strong>기본요금 + 사용량(kWh)에 따른 전력량요금</strong>으로 이뤄져요.
+      가정용은 많이 쓸수록 kWh당 단가가 올라가는 누진 구간이 있어서,
+      같은 1kWh라도 한 달 총사용량이 많을 때 더 비싸질 수 있어요. 여기에 부가세 등이 붙어요.</p>
+      <ul class="tight">
+        <li><strong>10W LED를 하루 5시간, 한 달(30일):</strong>
+          0.01kWh × 5 × 30 = <strong>1.5kWh</strong>예요.</li>
+        <li><strong>2,000W 히터를 하루 5시간, 한 달(30일):</strong>
+          2kW × 5 × 30 = <strong>300kWh</strong>예요. LED의 200배예요.</li>
+        <li>감 잡기용으로 단가를 <strong>가정</strong>해 보면, 1kWh에 200원이라고 칠 때
+          0.01kWh는 약 2원어치예요. 실제 단가는 누진 구간과 요금제에 따라 달라지니 이 숫자는 예시로만 보세요.</li>
+      </ul>
+      <p>정리하면 요금의 주인공은 전압(220V로 고정)도, 순간의 전류도 아니라
+      <strong class="key">"얼마나 센 기기를, 얼마나 오래 썼나"를 합친 kWh</strong>예요.</p>
+    </div>
+
+    <div class="card">
+      <h3>직접 만져보기 — 한 달에 얼마나 쓸까</h3>
+      <div class="btn-row" id="applianceBtns">
+        <button class="btn" data-w="10">LED 전구 10W</button>
+        <button class="btn" data-w="100">냉장고 100W</button>
+        <button class="btn" data-w="1000">전자레인지 1,000W</button>
+        <button class="btn on" data-w="1500">헤어드라이어 1,500W</button>
+        <button class="btn" data-w="2200">에어컨 2,200W</button>
+      </div>
+      <div class="calc">
+        <div class="row">
+          <label for="useHours">하루 사용 시간 <output id="useHoursOut">0.5 시간</output></label>
+          <input type="range" id="useHours" min="0.1" max="24" step="0.1" value="0.5">
+        </div>
+        <div class="calc-result">
+          <div class="res"><div class="lab">하루 전력량</div><div class="val" id="kwhDay">0.75 <small>kWh</small></div></div>
+          <div class="res"><div class="lab">한 달(30일) 전력량</div><div class="val" id="kwhMonth">22.5 <small>kWh</small></div></div>
+          <div class="res"><div class="lab">먹는 전류 (220V)</div><div class="val" id="ampUse">6.8 <small>A</small></div></div>
+        </div>
+      </div>
+      <p class="small muted">전력이 커도 짧게 쓰면 전력량은 적어요. 헤어드라이어(1,500W)를 하루 30분 쓰는 것보다,
+      냉장고(100W)를 24시간 켜두는 쪽이 한 달 전력량은 더 커요. 요금은 결국 "전력 × 시간"의 싸움이에요.</p>
+    </div>
+
+    <div class="card mistake-note" id="mistakes">
+      <h3>오답 노트 — 틀린 건 공식이 아니라 순서였어요</h3>
+      <p>1번(220V × 2A = <strong>440W</strong>)과 3번(9V × 0.5A = <strong>4.5W</strong>)은 맞혔어요.
+      즉 <strong class="key">전력 = 전압 × 전류</strong>는 이미 알고 있는 거예요.
+      틀린 2·4·5번은 전부 <strong>나눗셈 순서, 자릿수, 단위 변환</strong>에서 생긴 실수라서, 아래 세 가지만 잡으면 돼요.</p>
+
+      <div class="tri-wrap">
+        <svg viewBox="0 0 200 175" role="img" aria-label="전력 삼각형: 위에 P, 아래에 V와 I. 구하려는 글자를 가리면 식이 보여요">
+          <polygon points="100,8 192,167 8,167" fill="var(--card2)" stroke="var(--amber)" stroke-width="3" stroke-linejoin="round"/>
+          <line x1="54" y1="88" x2="146" y2="88" stroke="var(--amber)" stroke-width="3"/>
+          <line x1="100" y1="88" x2="100" y2="167" stroke="var(--amber)" stroke-width="3"/>
+          <text x="100" y="66" text-anchor="middle" font-size="34" font-weight="700" fill="var(--green)" font-family="IBM Plex Mono,monospace">P</text>
+          <text x="62" y="140" text-anchor="middle" font-size="30" font-weight="700" fill="var(--blue)" font-family="IBM Plex Mono,monospace">V</text>
+          <text x="138" y="140" text-anchor="middle" font-size="30" font-weight="700" fill="var(--amber)" font-family="IBM Plex Mono,monospace">I</text>
+        </svg>
+        <div class="tri-rules">
+          <p style="margin-top:0"><strong>전력 삼각형</strong> — 구하려는 글자를 손으로 가리면 식이 그대로 보여요.
+          위에 있는 <span class="mono"><strong>P</strong></span>를 구할 땐 아래 둘을 <strong>곱하고</strong>,
+          아래 글자를 구할 땐 <span class="mono"><strong>P</strong></span>를 옆 글자로 <strong>나눠요</strong>.</p>
+          <table class="resp">
+            <tr><th>구할 것</th><th>식</th><th>말로 외우기</th></tr>
+            <tr><td>전력 P (W)</td><td class="mono">V × I</td><td>전압과 전류를 <strong>곱한다</strong></td></tr>
+            <tr><td>전류 I (A)</td><td class="mono">P ÷ V</td><td><strong>전력을 전압으로</strong> 나눈다</td></tr>
+            <tr><td>전압 V (V)</td><td class="mono">P ÷ I</td><td><strong>전력을 전류로</strong> 나눈다</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="trap-grid">
+        <div class="trap">
+          <h4>함정 1 · 나눗셈 뒤집기 (2번)</h4>
+          <p>100W 전구, 220V에서 전류는?<br>
+          내 답 <span class="bad">2.2A</span> → 정답 <span class="good">약 0.45A</span></p>
+          <p class="mono" style="font-weight:700">100 ÷ 220 ≈ 0.45A</p>
+          <p>2.2는 220 ÷ 100으로 뒤집은 값이에요. <strong>작은 전력 ÷ 큰 전압이라 답은 1보다 작아야</strong> 해요.
+          검산하면 바로 걸려요: 220 × 2.2 = 484W ≠ 100W. 220 × 0.45 ≈ 99W ✓</p>
+        </div>
+        <div class="trap">
+          <h4>함정 2 · 자릿수 뒤바뀜 (4번)</h4>
+          <p>1,500W 헤어드라이어, 220V에서 전류는?<br>
+          내 답 <span class="bad">6.18A</span> → 정답 <span class="good">약 6.81A</span></p>
+          <p class="mono" style="font-weight:700">1,500 ÷ 220 ≈ 6.81A</p>
+          <p>계산 전에 <strong>어림</strong>부터 하세요. 220 × 7 = 1,540이라 답은 <strong>7보다 조금 작은 수</strong>예요.
+          6.81은 그 근처지만 6.18은 너무 멀어요. 검산: 220 × 6.18 ≈ 1,360W ≠ 1,500W.</p>
+        </div>
+        <div class="trap">
+          <h4>함정 3 · kWh 두 칸 건너뛰기 (5번)</h4>
+          <p>60W 전구를 5시간 쓰면 전력량은?<br>
+          내 답 <span class="bad">1,500</span> → 정답 <span class="good">0.3kWh</span></p>
+          <p class="mono" style="font-weight:700">60 × 5 = 300Wh → 300 ÷ 1,000 = 0.3kWh</p>
+          <p>시간은 <strong>딱 한 번만</strong> 곱하고, Wh를 kWh로 바꿀 땐 <strong>1,000으로 나눠요</strong>.
+          60W는 0.06kW라서 5시간이면 0.3kWh — 답이 1을 넘는 것부터 이상한 거예요.</p>
+        </div>
+      </div>
+
+      <div class="chant">
+        곱해서 전력, 나눠서 전류,<br>시간 곱하고 천으로 나눠 전력량
+        <small>P = V × I &nbsp;·&nbsp; I = P ÷ V &nbsp;·&nbsp; kWh = W × h ÷ 1,000</small>
+      </div>
+
+      <p><strong>답 내기 전 3초 검산</strong> — 이 습관 하나면 세 함정을 다 피해요.</p>
+      <ul class="tight">
+        <li><strong>크기 어림:</strong> 전력이 전압보다 작으면 전류는 1A보다 작아요. (100W ÷ 220V → 0.45A)</li>
+        <li><strong>되돌려 곱하기:</strong> 구한 전류 × 전압이 원래 전력이 되는지 확인해요. (6.81 × 220 ≈ 1,500W ✓)</li>
+        <li><strong>단위 확인:</strong> 답이 kWh면 1,000으로 나눴는지, Wh면 아직 안 나눈 건지 봐요.</li>
+      </ul>
+
+      <h3 style="margin-top:24px">다시 풀어보기</h3>
+      <p class="muted small">먼저 머릿속으로 답을 내고, 눌러서 확인하세요.</p>
+
+      <details class="retry">
+        <summary>2번 다시 — 100W 전구, 220V에서 전류는?</summary>
+        <div class="ans">
+          <p>전류를 구하니 <strong>전력 ÷ 전압</strong>이에요. 100 ÷ 220 ≈ <span class="good">0.45A</span>.
+          전력이 전압보다 작으니 1A보다 작은 게 맞아요.</p>
+        </div>
+      </details>
+      <details class="retry">
+        <summary>4번 다시 — 1,500W 헤어드라이어, 220V에서 전류는?</summary>
+        <div class="ans">
+          <p>어림 먼저: 220 × 7 = 1,540이니 7보다 조금 작아요.
+          1,500 ÷ 220 ≈ <span class="good">6.81A</span>. 검산 220 × 6.81 ≈ 1,498W ✓</p>
+        </div>
+      </details>
+      <details class="retry">
+        <summary>5번 다시 — 60W 전구 5시간, 전력량은 몇 kWh?</summary>
+        <div class="ans">
+          <p>60 × 5 = 300Wh, 여기서 끝이 아니라 1,000으로 나눠서 <span class="good">0.3kWh</span>예요.</p>
+        </div>
+      </details>
+      <details class="retry">
+        <summary>6번 도전 — 220V, 10A 에어컨을 2시간 쓰면 전력량은?</summary>
+        <div class="ans">
+          <p>두 단계로 나눠요. 먼저 전력: 220 × 10 = 2,200W.
+          그다음 전력량: 2,200 × 2 = 4,400Wh → 1,000으로 나눠서 <span class="good">4.4kWh</span>예요.
+          (2,200W = 2.2kW로 먼저 바꿔서 2.2 × 2 = 4.4kWh로 풀어도 같아요.)</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="callout red">
+      <p><span class="tag">최대 전류는 누가 정하나</span>
+      전압만으로는 최대 전류가 정해지지 않아요. 실제로는 <strong>차단기(보통 20A)</strong>, <strong>전선 굵기</strong>, <strong>콘센트(보통 16A)</strong>가
+      "여기까지만" 하고 제한해요. 220V × 20A = 4,400W를 넘기면 차단기가 떨어지는 이유예요.
+      멀티탭에 히터·에어컨·전자레인지를 한꺼번에 꽂으면 안 되는 것도 같은 이유예요.</p>
+    </div>
+  </section>
+
+  <!-- ================= 4. JOULE ================= -->
+  <section id="joule" class="toc-anchor">
+    <div class="sec-head">
+      <div class="sec-num">4</div>
+      <div>
+        <h2>줄의 법칙 — 전류는 열을 만들어요</h2>
+        <p class="sub">히터도, 전선이 뜨거워지는 것도, 퓨즈가 끊어지는 것도 이 법칙</p>
+      </div>
+    </div>
+
+    <div class="formula">
+      <span class="r">Q</span> = <span class="i">I</span>² × <span class="r">R</span> × t
+      <small>열량 Q(줄, J) = 전류의 제곱 × 저항 × 시간 · 1초당 열(발열 전력)은 I²R 와트예요. 메모의 "열 = I²R"에 시간 t가 붙은 형태예요</small>
+    </div>
+
+    <p>전자가 저항 속을 지나며 원자와 부딪힐 때 잃는 에너지가 열로 나와요.
+    핵심은 전류가 <strong>제곱</strong>으로 들어간다는 것 — 전류가 2배면 열은 <strong>4배</strong>, 3배면 <strong>9배</strong>예요.</p>
+
+    <div class="card">
+      <h3>직접 만져보기 — 전류를 키우면 열은?</h3>
+      <div class="calc">
+        <div class="row">
+          <label for="jouleI">전류 I <output id="jouleIOut">2 A</output></label>
+          <input type="range" id="jouleI" min="0.5" max="10" step="0.5" value="2">
+        </div>
+        <div class="row">
+          <label for="jouleR">저항 R <output id="jouleROut">10 Ω</output></label>
+          <input type="range" id="jouleR" min="1" max="30" step="1" value="10">
+        </div>
+        <div class="calc-result">
+          <div class="res"><div class="lab">1초당 열 I²R</div><div class="val" id="jouleP">40 <small>W</small></div></div>
+          <div class="res"><div class="lab">1분 동안 열량 Q</div><div class="val" id="jouleQ">2,400 <small>J</small></div></div>
+        </div>
+        <p class="small muted" style="margin-top:16px">전류 1A일 때와 비교한 열의 크기</p>
+        <div class="bar-track"><div class="bar-fill" id="jouleBar" style="width:4%"></div></div>
+        <p class="small" id="jouleNote"><strong>4배</strong>의 열이 나요 (전류 2배 → 열 2² = 4배)</p>
+      </div>
+      <ul class="tight">
+        <li><strong>전기히터·인덕션·전기포트</strong> — 일부러 저항을 크게 만들어 열을 뽑아 써요.</li>
+        <li><strong>송전선</strong> — 전류가 크면 I²R 손실이 커져요. 그래서 전압을 높이고 전류를 줄여서 보내요 (8번 참고).</li>
+        <li><strong>퓨즈·차단기</strong> — 전류가 너무 커지면 열로 녹거나 감지해서 회로를 끊어요.</li>
+        <li><strong>얇은 충전 케이블이 뜨거운 이유</strong> — 가늘수록 저항이 커서 같은 전류에도 열이 더 나요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 5. AC/DC ================= -->
+  <section id="acdc" class="toc-anchor">
+    <div class="sec-head">
+      <div class="sec-num">5</div>
+      <div>
+        <h2>직류(DC)와 교류(AC), 그리고 실효값</h2>
+        <p class="sub">건전지는 직류, 콘센트는 교류 — 뭐가 다른 걸까요</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-top:0">
+        <h3>직류 DC <span class="muted small">Direct Current</span></h3>
+        <p>전류가 <strong>한 방향으로만</strong> 일정하게 흘러요. 건전지, 배터리, 태양광 패널, USB 전원이 직류예요.
+        휴대폰·컴퓨터·TV 같은 전자기기는 내부에서 결국 직류로 바꿔서 써요.</p>
+      </div>
+      <div class="card" style="margin-top:0">
+        <h3>교류 AC <span class="muted small">Alternating Current</span></h3>
+        <p>전류의 방향이 <strong>주기적으로 뒤집혀요</strong>. 한국 가정용은 1초에 60번 왕복하는 <strong>60Hz</strong>예요.
+        방향이 1초에 120번 바뀌는데도 전구는 계속 켜져 보이죠 — 열과 빛은 방향과 상관없이 생기고, 변화가 너무 빨라 눈이 못 따라가기 때문이에요.</p>
+      </div>
+    </div>
+
+    <canvas class="sim" id="acCanvas" width="960" height="360" aria-label="직류와 교류의 파형 그림"></canvas>
+    <div class="btn-row">
+      <button class="btn on" id="btnAC">교류 AC (사인파)</button>
+      <button class="btn" id="btnDC">직류 DC (일정한 값)</button>
+    </div>
+    <p class="small muted">주파수 f(Hz)는 1초에 몇 번 왕복하는지, 주기 T = 1/f는 한 번 왕복하는 데 걸리는 시간이에요.
+    60Hz면 주기는 약 16.7ms(0.0167초)예요.</p>
+
+    <div class="card">
+      <h3>실효값 — "220V"의 진짜 뜻</h3>
+      <p>교류 전압은 순간순간 변해요. 그래서 크기를 말할 때는
+      <strong class="key">"같은 열을 내는 직류 전압"</strong>으로 환산한 값을 써요. 이게 <strong>실효값(RMS)</strong>이에요.</p>
+      <div class="formula">
+        실효값 = 최대값 ÷ √2 ≈ 최대값 × 0.707
+        <small>집 콘센트 220V는 실효값 — 실제 최대 전압은 220 × √2 ≈ 311V까지 올라갔다 내려와요</small>
+      </div>
+      <div class="calc">
+        <div class="row">
+          <label for="peakV">교류 최대 전압 <output id="peakVOut">311 V</output></label>
+          <input type="range" id="peakV" min="14" max="450" step="1" value="311">
+        </div>
+        <div class="calc-result">
+          <div class="res"><div class="lab">실효값 (같은 열을 내는 직류)</div><div class="val" id="rmsV">220 <small>V</small></div></div>
+          <div class="res"><div class="lab">직류였다면 필요한 전압</div><div class="val" id="rmsEq">220 <small>V DC</small></div></div>
+        </div>
+      </div>
+      <p class="small muted">위 파형 그림의 점선이 실효값이에요. 슬라이더를 움직이면 파형의 높이도 같이 변해요.
+      전류도 마찬가지로 실효값으로 말해요 — "에어컨 10A"는 실효값 10A라는 뜻이에요.</p>
+    </div>
+
+    <div class="callout cyan">
+      <p><span class="tag">왜 집은 교류일까</span>
+      교류는 <strong>변압기</strong>로 전압을 올리고 내리기가 쉬워요. 발전소에서 만든 전기를 고전압·저전류로 바꿔 멀리 보내면
+      I²R 손실이 확 줄고, 동네에서 다시 220V로 낮춰 집에 넣을 수 있어요. 직류는 이 변환이 어려워서 전력망은 교류가 표준이 됐어요.</p>
+    </div>
+  </section>
+
+  <!-- ================= 6. FLUX ================= -->
+  <section id="flux" class="toc-anchor">
+    <div class="sec-head">
+      <div class="sec-num">6</div>
+      <div>
+        <h2>자속과 전자기 유도</h2>
+        <p class="sub">자석의 변화가 전기를 만드는 현상 — 발전기의 심장</p>
+      </div>
+    </div>
+
+    <p>자석 주변에는 눈에 안 보이는 <strong>자기장</strong>이 퍼져 있어요. 이걸 선으로 그린 게 <strong>자기력선</strong>이고,
+    어떤 면을 통과하는 자기력선의 총량이 <strong class="key">자속(Φ, 단위 웨버 Wb)</strong>이에요.
+    비유하면, 창문을 통과하는 빗줄기의 총량 같은 거예요 — 비가 세게 올수록(자기장이 셀수록), 창문이 클수록(면적이 클수록), 창문이 비를 정면으로 받을수록 자속이 커요.</p>
+
+    <div class="formula">
+      <span class="f">Φ</span> = B × A × cosθ
+      <small>자속 = 자기장의 세기(B) × 면적(A) × 각도 보정 — 면이 자기장을 정면으로 받을 때 가장 커요</small>
+    </div>
+
+    <div class="card">
+      <h3>전자기 유도란</h3>
+      <p><strong class="key">코일을 통과하는 자속이 변하면, 코일에 전압이 생겨 전류가 흐르는 현상</strong>이에요.
+      자석을 코일에 넣었다 뺐다 하거나, 코일 옆에서 자석을 돌리면 돼요.</p>
+      <ul class="tight">
+        <li>자석이 <strong>가만히 있으면</strong> — 자속이 안 변해서 전기 없음. 아무리 센 자석이어도 마찬가지예요.</li>
+        <li>자석이 <strong>움직이면</strong> — 자속이 변해서 전기 발생.</li>
+        <li><strong>빨리</strong> 움직일수록, 코일을 <strong>많이 감을수록</strong> — 전압이 커져요.</li>
+      </ul>
+      <p class="muted small">반대 방향도 성립해요. 코일에 전류를 흘리면 코일이 자석이 돼요(전자석). 이걸로 모터가 돌아요.
+      "자석의 움직임 ↔ 전기"는 양방향으로 통하는 문이에요.</p>
+    </div>
+
+    <div class="card">
+      <h3>직접 만져보기 — 자석을 흔들면 전구가 켜져요</h3>
+      <p class="muted small">자석이 코일 쪽으로 오갈 때만 전류계 바늘이 움직이고 전구가 켜져요.
+      속도와 감은 수를 바꿔 보세요. 자석이 방향을 바꿀 때마다 전류 방향도 뒤집히는 걸 볼 수 있어요.</p>
+      <canvas class="sim" id="magnetCanvas" width="960" height="380" aria-label="자석을 코일 근처에서 움직이면 전류가 생기는 그림"></canvas>
+      <div class="calc">
+        <div class="row">
+          <label for="magSpeed">자석 움직이는 속도 <output id="magSpeedOut">보통</output></label>
+          <input type="range" id="magSpeed" min="0" max="3" step="0.1" value="1.2">
+        </div>
+        <div class="row">
+          <label for="magTurns">코일 감은 수 <output id="magTurnsOut">6 바퀴</output></label>
+          <input type="range" id="magTurns" min="2" max="12" step="1" value="6">
+        </div>
+        <div class="calc-result">
+          <div class="res"><div class="lab">지금 생기는 전압 (상대 크기)</div><div class="val" id="magEmf">0.0 <small>V</small></div></div>
+          <div class="res"><div class="lab">전류 방향</div><div class="val" id="magDir" style="font-size:1.15rem;padding-top:8px">—</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. FARADAY / LENZ ================= -->
+  <section id="faraday" class="toc-anchor">
+    <div class="sec-head">
+      <div class="sec-num">7</div>
+      <div>
+        <h2>패러데이 법칙과 렌츠의 법칙</h2>
+        <p class="sub">얼마나 생기나(패러데이) · 어느 방향으로 흐르나(렌츠)</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px">패러데이 법칙 — 생기는 전압의 크기</h3>
+    <div class="formula">
+      <span class="v">ε</span> = <span class="f">N</span> × ( Δ<span class="f">Φ</span> ÷ Δt )
+      <small>생기는 전압(기전력 ε) = 감은 수 N × (자속이 변한 양 ÷ 변하는 데 걸린 시간)</small>
+    </div>
+    <p>읽는 법은 간단해요. 자속이 <strong>많이</strong> 변할수록, <strong>짧은 시간</strong>에 변할수록, 코일을 <strong>많이 감을수록</strong> 전압이 커져요.
+    자속이 변하지 않으면(ΔΦ = 0) 전압도 0이에요.</p>
+
+    <div class="callout violet">
+      <p><span class="tag">메모 속 예제</span>
+      감은 수 100바퀴, 자속이 0.02Wb 변하는 데 0.1초가 걸렸다면
+      <span class="mono"><strong>100 × (0.02 ÷ 0.1) = 100 × 0.2 = 20V</strong></span>가 생겨요.
+      아래 계산기에 그 숫자가 그대로 들어 있어요.</p>
+    </div>
+
+    <div class="card">
+      <h3>직접 만져보기 — 패러데이 계산기</h3>
+      <div class="calc">
+        <div class="row">
+          <label for="farN">감은 수 N <output id="farNOut">100 바퀴</output></label>
+          <input type="range" id="farN" min="10" max="1000" step="10" value="100">
+        </div>
+        <div class="row">
+          <label for="farPhi">자속 변화량 ΔΦ <output id="farPhiOut">0.02 Wb</output></label>
+          <input type="range" id="farPhi" min="0.001" max="0.2" step="0.001" value="0.02">
+        </div>
+        <div class="row">
+          <label for="farT">걸린 시간 Δt <output id="farTOut">0.1 초</output></label>
+          <input type="range" id="farT" min="0.01" max="1" step="0.01" value="0.1">
+        </div>
+        <div class="calc-result">
+          <div class="res"><div class="lab">자속 변화 속도 ΔΦ/Δt</div><div class="val" id="farRate">0.2 <small>Wb/s</small></div></div>
+          <div class="res"><div class="lab">생기는 전압 ε = N × ΔΦ/Δt</div><div class="val" id="farEmf">20 <small>V</small></div></div>
+        </div>
+      </div>
+      <p class="small muted">시간을 절반으로 줄여 보세요. 같은 자속 변화라도 두 배 빠르게 일어나면 전압이 두 배가 돼요.
+      발전기가 빨리 돌수록 전압이 커지는 이유예요.</p>
+    </div>
+
+    <h3 style="margin-top:28px">렌츠의 법칙 — 전류의 방향</h3>
+    <div class="formula" style="font-size:clamp(1.05rem,3.4vw,1.4rem)">
+      코일에 생긴 전류는 <span class="f">자속의 변화를 방해하는 방향</span>으로 흐른다
+      <small>패러데이 식에 붙는 마이너스(−) 부호가 바로 이 뜻이에요: ε = −N ΔΦ/Δt</small>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-top:0">
+        <h3>자석이 다가올 때</h3>
+        <p>코일을 통과하는 자속이 <strong>늘어나요</strong>. 그러면 코일은 늘어난 걸 상쇄하려고,
+        다가오는 자석을 <strong>밀어내는 방향</strong>으로 자기장을 만드는 전류를 흘려요.
+        자석을 넣으려면 이 반발을 이기는 힘이 필요해요.</p>
+      </div>
+      <div class="card" style="margin-top:0">
+        <h3>자석이 멀어질 때</h3>
+        <p>자속이 <strong>줄어들어요</strong>. 코일은 줄어든 걸 보충하려고, 멀어지는 자석을
+        <strong>붙잡는 방향</strong>으로 자기장을 만드는 전류를 흘려요.
+        어느 쪽이든 "변화를 싫어하는" 방향이에요.</p>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <p><span class="tag">왜 그럴까 — 에너지 보존</span>
+      만약 전류가 변화를 <em>도와주는</em> 방향으로 흘렀다면, 자석이 스스로 빨라지면서 전기도 무한히 생기는 공짜 에너지가 돼요.
+      현실에서는 자석을 움직이는 데 쓴 힘(기계 에너지)이 전기 에너지로 바뀌는 거라, 반드시 저항(방해)이 생겨요.
+      발전기를 돌릴 때 부하를 연결하면 갑자기 무거워지는 게 이 때문이에요.</p>
+    </div>
+  </section>
+
+  <!-- ================= 8. GENERATOR ================= -->
+  <section id="generator" class="toc-anchor">
+    <div class="sec-head">
+      <div class="sec-num">8</div>
+      <div>
+        <h2>발전기, 변압기, 인버터</h2>
+        <p class="sub">지금까지 배운 게 실제 세상에서 어떻게 쓰이나</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>발전기 — 돌리는 힘을 전기로</h3>
+      <p>발전기는 <strong>자석 사이에서 코일을 돌리는 기계</strong>예요(반대로 코일 사이에서 자석을 돌리기도 해요).
+      코일이 돌 때마다 통과하는 자속이 늘었다 줄었다, 방향까지 뒤집히면서 <strong>교류</strong>가 나와요.
+      한국 발전소는 초당 60번 왕복하는 60Hz에 맞춰 돌려요.</p>
+      <canvas class="sim" id="genCanvas" width="960" height="380" aria-label="코일이 회전하며 교류 파형을 만드는 발전기 그림"></canvas>
+      <div class="calc">
+        <div class="row">
+          <label for="genSpeed">회전 속도 <output id="genSpeedOut">보통</output></label>
+          <input type="range" id="genSpeed" min="0" max="3" step="0.1" value="1">
+        </div>
+      </div>
+      <p>발전기 자체가 에너지를 만드는 건 아니에요. <strong>뭔가로 축을 돌려줘야</strong> 해요.
+      수력은 물, 화력·원자력은 증기, 풍력은 바람이 터빈을 돌려요. 전부 "터빈 → 축 회전 → 자속 변화 → 전기" 순서예요.</p>
+      <ul class="tight">
+        <li><strong>직류 발전기(다이너모)</strong> — 정류자라는 부품이 반 바퀴마다 연결을 뒤집어, 교류를 직류처럼 내보내요. 마모와 불꽃 때문에 지금은 거의 안 써요.</li>
+        <li><strong>태양광·연료전지</strong> — 회전 없이 빛·화학 반응으로 바로 직류를 만들어요. 발전기라는 기계가 없는 발전이에요.</li>
+      </ul>
+    </div>
+
+    <div class="grid2">
+      <div class="card" style="margin-top:0">
+        <h3>변압기 — 전압을 바꾸는 장치</h3>
+        <p>철심에 코일 두 개를 감은 구조예요. 한쪽에 교류를 흘리면 자속이 변하고, 그 변화가 다른 쪽 코일에 전압을 유도해요(전자기 유도!).
+        감은 수 비율대로 전압이 바뀌어요.</p>
+        <div class="formula" style="font-size:1.15rem">V₂ ÷ V₁ = N₂ ÷ N₁</div>
+        <p class="small muted">자속이 계속 변해야 하므로 <strong>교류에서만</strong> 동작해요. 송전은 고전압·저전류로 보내 I²R 손실을 줄이고,
+        동네 변압기가 220V로 낮춰 집에 넣어요.</p>
+      </div>
+      <div class="card" style="margin-top:0">
+        <h3>인버터와 컨버터</h3>
+        <ul class="tight">
+          <li><strong>인버터</strong> — 직류 → 교류. 태양광 패널의 직류를 집·전력망용 220V 60Hz 교류로 바꿔요.
+          스위치를 빠르게 켰다 끄며 방향을 번갈아 만드는 방식이에요.</li>
+          <li><strong>컨버터/정류기</strong> — 교류 → 직류. 휴대폰 충전기 안에 들어 있어요.</li>
+          <li><strong>인버터 에어컨</strong> — 교류를 직류로 바꿨다가 <em>주파수를 바꿔</em> 다시 교류로 만들어 모터 속도를 조절해요.
+          껐다 켰다 하지 않고 필요한 만큼만 천천히 돌려서 전기를 아껴요.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout blue">
+      <p><span class="tag">집 안 기기의 속도·열 조절은 어디서?</span>
+      집 전압을 바꾸는 게 아니라 <strong>기기 안에서</strong> 해요. 인버터 에어컨은 주파수로 모터 속도를,
+      히터·인덕션은 켜고 끄는 시간 비율로 열을, 충전기는 내부 회로(SMPS)로 220V를 5V·12V로 낮춰요.
+      집 전압 220V를 일정하게 유지하는 건 변전소·동네 변압기의 몫이에요.</p>
+    </div>
+  </section>
+
+  <!-- ================= 9. SUMMARY ================= -->
+  <section id="summary" class="toc-anchor">
+    <div class="sec-head">
+      <div class="sec-num">9</div>
+      <div>
+        <h2>공식 총정리</h2>
+        <p class="sub">이 표 하나면 전기 기초의 뼈대가 다 들어 있어요</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="resp">
+        <tr><th>법칙 / 개념</th><th>공식</th><th>한 줄 뜻</th></tr>
+        <tr><td><strong>옴의 법칙</strong></td><td><span class="mono">V = I × R</span></td><td>미는 힘 = 흐르는 양 × 막는 정도</td></tr>
+        <tr><td><strong>전력</strong></td><td><span class="mono">P = V × I = I²R = V²/R</span></td><td>1초에 해내는 일의 양 (W)</td></tr>
+        <tr><td><strong>전력량</strong></td><td><span class="mono">kWh = W × h ÷ 1,000</span></td><td>쓴 에너지 총량 — 전기요금의 기준. ÷1,000은 W를 kW로 바꾸는 변환</td></tr>
+        <tr><td><strong>에너지 단위 변환</strong></td><td><span class="mono">1Wh = 3,600J · 1kWh = 1,000Wh</span></td><td>W × 초 = J, W × 시간 = Wh. 3,600은 초↔시간, 1,000은 W↔kW 변환</td></tr>
+        <tr><td><strong>줄의 법칙</strong></td><td><span class="mono">Q = I² × R × t</span></td><td>전류가 만드는 열. 전류 2배면 열 4배</td></tr>
+        <tr><td><strong>자속</strong></td><td><span class="mono">Φ = B × A × cosθ</span></td><td>면을 통과하는 자기력선의 총량 (Wb)</td></tr>
+        <tr><td><strong>패러데이 법칙</strong></td><td><span class="mono">ε = N × ΔΦ/Δt</span></td><td>자속이 빨리·많이 변할수록, 많이 감을수록 전압↑</td></tr>
+        <tr><td><strong>렌츠의 법칙</strong></td><td><span class="mono">ε = −N ΔΦ/Δt</span></td><td>생긴 전류는 자속 변화를 방해하는 방향 (마이너스 부호)</td></tr>
+        <tr><td><strong>실효값</strong></td><td><span class="mono">Vrms = V최대 ÷ √2</span></td><td>같은 열을 내는 직류로 환산한 교류 크기</td></tr>
+        <tr><td><strong>주파수·주기</strong></td><td><span class="mono">T = 1/f</span></td><td>60Hz → 한 번 왕복에 약 16.7ms</td></tr>
+        <tr><td><strong>변압기</strong></td><td><span class="mono">V₂/V₁ = N₂/N₁</span></td><td>감은 수 비율대로 전압 변환 (교류만)</td></tr>
+      </table>
+
+      <h3 style="margin-top:22px">단위 한눈에</h3>
+      <table class="resp">
+        <tr><th>양</th><th>기호</th><th>단위</th><th>뜻</th></tr>
+        <tr><td>전하</td><td><span class="mono">Q</span></td><td>쿨롱 (C)</td><td>전기의 양 자체</td></tr>
+        <tr><td>전압</td><td><span class="mono">V</span></td><td>볼트 (V)</td><td>미는 힘 = 1C당 에너지 (J/C)</td></tr>
+        <tr><td>전류</td><td><span class="mono">I</span></td><td>암페어 (A)</td><td>1초에 지나는 전하 (C/s)</td></tr>
+        <tr><td>저항</td><td><span class="mono">R</span></td><td>옴 (Ω)</td><td>흐름을 막는 정도</td></tr>
+        <tr><td>전력</td><td><span class="mono">P</span></td><td>와트 (W)</td><td>1초당 에너지 변환 (J/s)</td></tr>
+        <tr><td>자속</td><td><span class="mono">Φ</span></td><td>웨버 (Wb)</td><td>면을 지나는 자기력선의 양</td></tr>
+        <tr><td>기전력</td><td><span class="mono">ε</span></td><td>볼트 (V)</td><td>유도로 생긴 전압</td></tr>
+        <tr><td>주파수</td><td><span class="mono">f</span></td><td>헤르츠 (Hz)</td><td>1초에 왕복하는 횟수</td></tr>
+      </table>
+    </div>
+
+    <div class="callout red">
+      <p><span class="tag">안전, 이것만은</span>
+      물기 있는 손으로 콘센트를 만지지 않기, 멀티탭에 고전력 기기 몰아 꽂지 않기, 차단기가 자꾸 떨어지면 원인을 찾기 전엔 억지로 올리지 않기.
+      전류는 몸을 통해서도 흐를 수 있고, 그때 몸이 저항이 돼요. 220V는 충분히 위험한 전압이에요.</p>
+    </div>
+
+    <h3 style="margin-top:34px;font-size:1.35rem">퀴즈로 확인하기</h3>
+    <p class="muted">열두 문제예요. 뒤쪽 문제들은 오답 노트의 함정과 W·kWh·3,600 구분을 그대로 다시 묻는 문제예요. 눌러 보면 바로 정답과 해설이 나와요.</p>
+    <div id="quiz"></div>
+    <p id="quizScore" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p>전압이 밀고, 전류가 흐르고, 자석이 움직이면 전기가 생겨요.<br>
+    막히면 이 순서로 돌아오면 돼요: <strong>V = IR → P = VI → Q = I²Rt → ε = NΔΦ/Δt</strong></p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function $(id){ return document.getElementById(id); }
+  function fmt(n, d){
+    if (d === undefined) d = (Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 10 ? 1 : 2);
+    return n.toLocaleString("ko-KR",{minimumFractionDigits:d, maximumFractionDigits:d});
+  }
+  function cssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  function speedLabel(v){
+    if (v === 0) return "멈춤";
+    if (v < 0.8) return "느림";
+    if (v < 1.8) return "보통";
+    return "빠름";
+  }
+
+  /* ---------- state ---------- */
+  var state = {
+    ohmV: 12, ohmR: 6, dotOffset: 0,
+    acMode: "ac", peak: 311, acPhase: 0,
+    magPhase: 0, magSpeed: 1.2, magTurns: 6,
+    genTheta: 0, genSpeed: 1
+  };
+
+  /* ---------- 2. Ohm calculator ---------- */
+  function updateOhm(){
+    state.ohmV = parseFloat($("ohmV").value);
+    state.ohmR = parseFloat($("ohmR").value);
+    var I = state.ohmV / state.ohmR;
+    var P = state.ohmV * I;
+    $("ohmVOut").textContent = fmt(state.ohmV, state.ohmV % 1 ? 1 : 0) + " V";
+    $("ohmROut").textContent = fmt(state.ohmR, state.ohmR % 1 ? 1 : 0) + " Ω";
+    $("ohmI").innerHTML = fmt(I) + " <small>A</small>";
+    $("ohmP").innerHTML = fmt(P) + " <small>W</small>";
+    if (reduced) drawOhm(0);
+  }
+  $("ohmV").addEventListener("input", updateOhm);
+  $("ohmR").addEventListener("input", updateOhm);
+
+  function drawOhm(dt){
+    var cv = $("ohmCanvas"); if (!cv) return;
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    var ink = cssVar("--ink"), muted = cssVar("--muted"), line = cssVar("--line"),
+        bg = cssVar("--card2"), amber = cssVar("--amber"), blue = cssVar("--blue"), red = cssVar("--red");
+    ctx.clearRect(0,0,W,H);
+    var x1=150, x2=810, y1=80, y2=270;
+    var I = state.ohmV / state.ohmR, P = state.ohmV * I;
+    state.dotOffset += dt * Math.min(I, 12) * 55;
+
+    // wire
+    ctx.strokeStyle = muted; ctx.lineWidth = 4; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x1,y1); ctx.lineTo(x2,y1); ctx.lineTo(x2,y2); ctx.lineTo(x1,y2); ctx.closePath();
+    ctx.stroke();
+
+    // electrons along perimeter
+    var per = 2*((x2-x1)+(y2-y1));
+    var n = 26;
+    ctx.fillStyle = amber;
+    for (var k=0;k<n;k++){
+      var s = ((state.dotOffset + k*per/n) % per + per) % per;
+      var px, py, a=x2-x1, b=y2-y1;
+      if (s < a){ px=x1+s; py=y1; }
+      else if (s < a+b){ px=x2; py=y1+(s-a); }
+      else if (s < 2*a+b){ px=x2-(s-a-b); py=y2; }
+      else { px=x1; py=y2-(s-2*a-b); }
+      ctx.beginPath(); ctx.arc(px,py,5.5,0,Math.PI*2); ctx.fill();
+    }
+
+    // resistor (top)
+    ctx.fillStyle = bg; ctx.fillRect(408, y1-22, 144, 44);
+    ctx.strokeStyle = red; ctx.lineWidth = 4; ctx.beginPath();
+    ctx.moveTo(408,y1);
+    var zx=420;
+    for (var i=0;i<6;i++){ ctx.lineTo(zx+10, y1 + (i%2? 16:-16)); zx+=20; }
+    ctx.lineTo(552,y1); ctx.stroke();
+    ctx.fillStyle = ink; ctx.font = "700 32px 'IBM Plex Mono',monospace"; ctx.textAlign="center";
+    ctx.fillText("R = " + fmt(state.ohmR, state.ohmR%1?1:0) + "Ω", 480, y1-34);
+
+    // battery (left)
+    ctx.fillStyle = bg; ctx.fillRect(x1-30, 138, 60, 74);
+    ctx.strokeStyle = blue; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(x1-26,158); ctx.lineTo(x1+26,158); ctx.stroke();
+    ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.moveTo(x1-13,186); ctx.lineTo(x1+13,186); ctx.stroke();
+    ctx.strokeStyle = muted; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x1,138); ctx.lineTo(x1,158); ctx.moveTo(x1,186); ctx.lineTo(x1,212); ctx.stroke();
+    ctx.fillStyle = blue; ctx.font = "700 32px 'IBM Plex Mono',monospace"; ctx.textAlign="right";
+    ctx.fillText(fmt(state.ohmV, state.ohmV%1?1:0)+"V", x1-40, 180);
+    ctx.textAlign="left"; ctx.font="700 27px sans-serif"; ctx.fillStyle=muted;
+    ctx.fillText("+", x1+34, 166); ctx.fillText("−", x1+34, 194);
+
+    // bulb (right)
+    var bright = Math.min(1, P/120);
+    ctx.fillStyle = bg; ctx.fillRect(x2-42, 128, 84, 94);
+    if (bright > 0.02){
+      var g = ctx.createRadialGradient(x2,175,4,x2,175,66);
+      g.addColorStop(0,"rgba(245,169,35,"+(0.55*bright)+")");
+      g.addColorStop(1,"rgba(245,169,35,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x2,175,66,0,Math.PI*2); ctx.fill();
+    }
+    ctx.strokeStyle = amber; ctx.lineWidth = 4;
+    ctx.fillStyle = "rgba(245,169,35,"+(0.12+0.75*bright)+")";
+    ctx.beginPath(); ctx.arc(x2,175,32,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x2-12,163); ctx.lineTo(x2+12,187);
+    ctx.moveTo(x2+12,163); ctx.lineTo(x2-12,187); ctx.stroke();
+    ctx.strokeStyle = muted; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x2,128); ctx.lineTo(x2,143); ctx.moveTo(x2,207); ctx.lineTo(x2,222); ctx.stroke();
+    ctx.fillStyle = ink; ctx.font = "700 30px 'IBM Plex Mono',monospace"; ctx.textAlign="center";
+    ctx.fillText(fmt(P)+"W", x2, 252);
+
+    // current label
+    ctx.fillStyle = amber; ctx.font = "700 32px 'IBM Plex Mono',monospace";
+    ctx.fillText("I = " + fmt(I) + "A →", 480, y2+38);
+    ctx.strokeStyle = line;
+  }
+
+  /* ---------- 3. Power / kWh ---------- */
+  var applianceW = 1500;
+  function updatePower(){
+    var h = parseFloat($("useHours").value);
+    $("useHoursOut").textContent = fmt(h,1) + " 시간";
+    var day = applianceW/1000 * h;
+    $("kwhDay").innerHTML = fmt(day) + " <small>kWh</small>";
+    $("kwhMonth").innerHTML = fmt(day*30) + " <small>kWh</small>";
+    $("ampUse").innerHTML = fmt(applianceW/220,1) + " <small>A</small>";
+  }
+  $("useHours").addEventListener("input", updatePower);
+  Array.prototype.forEach.call(document.querySelectorAll("#applianceBtns .btn"), function(btn){
+    btn.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll("#applianceBtns .btn"), function(b){ b.classList.remove("on"); });
+      btn.classList.add("on");
+      applianceW = parseFloat(btn.getAttribute("data-w"));
+      updatePower();
+    });
+  });
+
+  /* ---------- 3b. W -> kWh deep dive ---------- */
+  function trimNum(n, maxDec){
+    var s = n.toLocaleString("ko-KR",{minimumFractionDigits:0, maximumFractionDigits:maxDec});
+    return s;
+  }
+  function updateDeep(){
+    var w = parseFloat($("deepW").value);
+    var h = parseFloat($("deepH").value);
+    var kw = w/1000, wh = w*h, kwh = wh/1000, j = wh*3600;
+    $("deepWOut").textContent = trimNum(w,0) + " W";
+    $("deepHOut").textContent = trimNum(h,1) + " 시간";
+    $("deepStep").textContent = trimNum(w,0) + "W ÷ 1,000 = " + trimNum(kw,3) + "kW × " +
+      trimNum(h,1) + "시간 = " + trimNum(kwh,4) + "kWh";
+    $("deepWh").innerHTML = trimNum(wh,1) + " <small>Wh</small>";
+    $("deepKwh").innerHTML = trimNum(kwh,4) + " <small>kWh</small>";
+    $("deepJ").innerHTML = trimNum(j,0) + " <small>J</small>";
+    $("deepNote").textContent = "초로 세면 " + trimNum(w,0) + "W × " + trimNum(h*3600,0) +
+      "초 = " + trimNum(j,0) + "J — 시간으로 센 " + trimNum(wh,1) + "Wh와 같은 양이에요.";
+  }
+  $("deepW").addEventListener("input", updateDeep);
+  $("deepH").addEventListener("input", updateDeep);
+
+  /* ---------- 4. Joule ---------- */
+  function updateJoule(){
+    var I = parseFloat($("jouleI").value), R = parseFloat($("jouleR").value);
+    $("jouleIOut").textContent = fmt(I, I%1?1:0) + " A";
+    $("jouleROut").textContent = R + " Ω";
+    var p = I*I*R;
+    $("jouleP").innerHTML = fmt(p) + " <small>W</small>";
+    $("jouleQ").innerHTML = fmt(p*60,0) + " <small>J</small>";
+    var ratio = I*I;
+    $("jouleBar").style.width = Math.min(100, ratio) + "%";
+    $("jouleNote").innerHTML = "전류 1A일 때보다 <strong>" + fmt(ratio, ratio%1?2:0) + "배</strong>의 열이 나요 (전류 " +
+      fmt(I, I%1?1:0) + "배 → 열 " + fmt(I, I%1?1:0) + "² = " + fmt(ratio, ratio%1?2:0) + "배)";
+  }
+  $("jouleI").addEventListener("input", updateJoule);
+  $("jouleR").addEventListener("input", updateJoule);
+
+  /* ---------- 5. AC / DC ---------- */
+  function updateRMS(){
+    state.peak = parseFloat($("peakV").value);
+    var rms = state.peak / Math.SQRT2;
+    $("peakVOut").textContent = state.peak + " V";
+    $("rmsV").innerHTML = fmt(rms,0) + " <small>V</small>";
+    $("rmsEq").innerHTML = fmt(rms,0) + " <small>V DC</small>";
+    if (reduced) drawAC(0);
+  }
+  $("peakV").addEventListener("input", updateRMS);
+  $("btnAC").addEventListener("click", function(){
+    state.acMode="ac"; $("btnAC").classList.add("on"); $("btnDC").classList.remove("on");
+    if (reduced) drawAC(0);
+  });
+  $("btnDC").addEventListener("click", function(){
+    state.acMode="dc"; $("btnDC").classList.add("on"); $("btnAC").classList.remove("on");
+    if (reduced) drawAC(0);
+  });
+
+  function drawAC(dt){
+    var cv = $("acCanvas"); if (!cv) return;
+    var ctx = cv.getContext("2d");
+    var W=cv.width, H=cv.height;
+    var ink=cssVar("--ink"), muted=cssVar("--muted"), line=cssVar("--line"),
+        amber=cssVar("--amber"), blue=cssVar("--blue"), red=cssVar("--red");
+    ctx.clearRect(0,0,W,H);
+    var x0=90, x1=900, cy=180, scale=125/450;
+    var peakY = state.peak*scale, rmsY = state.peak/Math.SQRT2*scale;
+    state.acPhase += dt*2.6;
+
+    // grid + axes
+    ctx.strokeStyle=line; ctx.lineWidth=1;
+    for (var gx=x0; gx<=x1; gx+=67.5){ ctx.beginPath(); ctx.moveTo(gx,40); ctx.lineTo(gx,320); ctx.stroke(); }
+    ctx.strokeStyle=muted; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(x0,40); ctx.lineTo(x0,320); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x0,cy); ctx.lineTo(x1,cy); ctx.stroke();
+    ctx.fillStyle=muted; ctx.font="600 26px sans-serif"; ctx.textAlign="left";
+    ctx.fillText("전압", x0+8, 34);
+    ctx.textAlign="right"; ctx.fillText("시간 →", x1, 348);
+    ctx.textAlign="right"; ctx.fillText("0", x0-12, cy+6);
+
+    // RMS dashed lines
+    ctx.strokeStyle=red; ctx.lineWidth=2; ctx.setLineDash([8,7]);
+    ctx.beginPath(); ctx.moveTo(x0,cy-rmsY); ctx.lineTo(x1,cy-rmsY); ctx.stroke();
+    if (state.acMode==="ac"){
+      ctx.beginPath(); ctx.moveTo(x0,cy+rmsY); ctx.lineTo(x1,cy+rmsY); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.fillStyle=red; ctx.font="700 27px sans-serif"; ctx.textAlign="left";
+    ctx.fillText("실효값 " + fmt(state.peak/Math.SQRT2,0) + "V", x0+10, cy-rmsY-12);
+
+    // waveform
+    ctx.strokeStyle = state.acMode==="ac" ? amber : blue;
+    ctx.lineWidth=4.5; ctx.lineJoin="round"; ctx.beginPath();
+    for (var x=x0; x<=x1; x+=3){
+      var y;
+      if (state.acMode==="ac"){
+        var t=(x-x0)/(x1-x0)*Math.PI*4 - state.acPhase;
+        y = cy - Math.sin(t)*peakY;
+      } else {
+        y = cy - rmsY;
+      }
+      if (x===x0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    if (state.acMode==="ac"){
+      ctx.strokeStyle=muted; ctx.lineWidth=1.5; ctx.setLineDash([4,6]);
+      ctx.beginPath(); ctx.moveTo(x0,cy-peakY); ctx.lineTo(x1,cy-peakY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle=ink; ctx.font="700 27px sans-serif"; ctx.textAlign="left";
+      ctx.fillText("최대값 " + state.peak + "V", x0+10, cy-peakY-12);
+      ctx.fillStyle=muted; ctx.font="600 24px sans-serif"; ctx.textAlign="center";
+      ctx.fillText("한 번 왕복 = 1주기 (60Hz면 약 16.7ms)", (x0+x1)/2, 348);
+    } else {
+      ctx.fillStyle=ink; ctx.font="700 27px sans-serif"; ctx.textAlign="left";
+      ctx.fillText("직류는 방향도 크기도 일정해요", x0+10, 66);
+    }
+  }
+
+  /* ---------- 6. Magnet & coil ---------- */
+  function updateMagnetControls(){
+    state.magSpeed = parseFloat($("magSpeed").value);
+    state.magTurns = parseInt($("magTurns").value,10);
+    $("magSpeedOut").textContent = speedLabel(state.magSpeed);
+    $("magTurnsOut").textContent = state.magTurns + " 바퀴";
+    if (reduced) drawMagnet(0);
+  }
+  $("magSpeed").addEventListener("input", updateMagnetControls);
+  $("magTurns").addEventListener("input", updateMagnetControls);
+
+  var lastMagDir = "";
+  function drawMagnet(dt){
+    var cv = $("magnetCanvas"); if (!cv) return;
+    var ctx = cv.getContext("2d");
+    var W=cv.width, H=cv.height;
+    var ink=cssVar("--ink"), muted=cssVar("--muted"), line=cssVar("--line"),
+        bg=cssVar("--card2"), amber=cssVar("--amber"), red=cssVar("--red"), blue=cssVar("--blue");
+    ctx.clearRect(0,0,W,H);
+    state.magPhase += dt * state.magSpeed * 2.2;
+    var ph = state.magPhase;
+    var magCx = 300 + Math.sin(ph)*120;
+    // induced EMF ∝ -d(flux)/dt ∝ -cos(ph) * speed * turns
+    var emfRaw = -Math.cos(ph) * state.magSpeed * state.magTurns;
+    var emfV = emfRaw * 0.55;
+    var strength = Math.min(1, Math.abs(emfRaw)/22);
+
+    // field hints between magnet and coil
+    ctx.strokeStyle = line; ctx.lineWidth=2;
+    for (var fy=-52; fy<=52; fy+=26){
+      ctx.beginPath();
+      ctx.moveTo(magCx+96, 185+fy*0.55);
+      ctx.quadraticCurveTo(520, 185+fy*1.25, 585, 185+fy);
+      ctx.stroke();
+    }
+
+    // magnet bar (S left, N right facing coil)
+    var mw=190, mh=72, my=185-mh/2;
+    ctx.fillStyle=blue; roundRect(ctx, magCx-mw/2, my, mw/2, mh, 10); ctx.fill();
+    ctx.fillStyle=red;  roundRect(ctx, magCx, my, mw/2, mh, 10); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.font="800 40px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("S", magCx-mw/4, 196);
+    ctx.fillText("N", magCx+mw/4, 196);
+    ctx.fillStyle=muted; ctx.font="600 24px sans-serif";
+    ctx.fillText(state.magSpeed===0 ? "자석이 멈춰 있어요 — 전기 없음" : "자석이 오가는 중", magCx, my-18);
+    // motion arrows
+    if (state.magSpeed>0){
+      ctx.strokeStyle=muted; ctx.lineWidth=3;
+      arrow(ctx, magCx-70, 262, magCx+70, 262);
+      arrow(ctx, magCx+70, 282, magCx-70, 282);
+    }
+
+    // coil
+    var coilX=600, spacing=17;
+    ctx.strokeStyle=amber; ctx.lineWidth=5;
+    for (var i=0;i<state.magTurns;i++){
+      ctx.beginPath();
+      ctx.ellipse(coilX + i*spacing, 185, 15, 92, 0, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    var coilEnd = coilX + (state.magTurns-1)*spacing;
+    ctx.fillStyle=ink; ctx.font="700 27px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("코일 " + state.magTurns + "바퀴", (coilX+coilEnd)/2, 312);
+
+    // wires to bulb + galvanometer
+    ctx.strokeStyle=muted; ctx.lineWidth=3.5;
+    ctx.beginPath();
+    ctx.moveTo(coilX, 93); ctx.lineTo(coilX, 58); ctx.lineTo(838, 58); ctx.lineTo(838, 92);
+    ctx.moveTo(coilEnd, 277); ctx.lineTo(coilEnd, 330); ctx.lineTo(838, 330); ctx.lineTo(838, 268);
+    ctx.stroke();
+
+    // bulb
+    if (strength>0.02){
+      var g=ctx.createRadialGradient(838,128,4,838,128,62);
+      g.addColorStop(0,"rgba(245,169,35,"+(0.6*strength)+")");
+      g.addColorStop(1,"rgba(245,169,35,0)");
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(838,128,62,0,Math.PI*2); ctx.fill();
+    }
+    ctx.strokeStyle=amber; ctx.lineWidth=4;
+    ctx.fillStyle="rgba(245,169,35,"+(0.1+0.8*strength)+")";
+    ctx.beginPath(); ctx.arc(838,128,34,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle=ink; ctx.lineWidth=2.5;
+    ctx.beginPath();
+    ctx.moveTo(825,115); ctx.lineTo(851,141);
+    ctx.moveTo(851,115); ctx.lineTo(825,141); ctx.stroke();
+
+    // galvanometer dial
+    ctx.strokeStyle=muted; ctx.lineWidth=3;
+    ctx.fillStyle=bg;
+    ctx.beginPath(); ctx.arc(838,232,36,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=muted; ctx.font="700 22px sans-serif";
+    ctx.fillText("−", 812, 222); ctx.fillText("+", 864, 222); ctx.fillText("0", 838, 210);
+    var ang = -Math.PI/2 + Math.max(-1,Math.min(1,emfRaw/22))*0.95;
+    ctx.strokeStyle=red; ctx.lineWidth=4; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(838,232);
+    ctx.lineTo(838+Math.cos(ang)*28, 232+Math.sin(ang)*28); ctx.stroke();
+    ctx.lineCap="butt";
+
+    // readouts
+    $("magEmf").innerHTML = fmt(Math.abs(emfV),1) + " <small>V</small>";
+    var dir = state.magSpeed===0 || Math.abs(emfV)<0.4 ? "거의 없음"
+            : (emfV>0 ? "한쪽 방향 →" : "← 반대 방향");
+    if (dir !== lastMagDir){ $("magDir").textContent = dir; lastMagDir = dir; }
+  }
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+  }
+  function arrow(ctx,x1,y1,x2,y2){
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    var a=Math.atan2(y2-y1,x2-x1);
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-Math.cos(a-0.45)*13, y2-Math.sin(a-0.45)*13);
+    ctx.lineTo(x2-Math.cos(a+0.45)*13, y2-Math.sin(a+0.45)*13);
+    ctx.closePath(); ctx.fillStyle=ctx.strokeStyle; ctx.fill();
+  }
+
+  /* ---------- 7. Faraday calculator ---------- */
+  function updateFaraday(){
+    var N=parseFloat($("farN").value), phi=parseFloat($("farPhi").value), t=parseFloat($("farT").value);
+    $("farNOut").textContent = N + " 바퀴";
+    $("farPhiOut").textContent = fmt(phi,3) + " Wb";
+    $("farTOut").textContent = fmt(t,2) + " 초";
+    var rate = phi/t;
+    $("farRate").innerHTML = fmt(rate) + " <small>Wb/s</small>";
+    $("farEmf").innerHTML = fmt(N*rate) + " <small>V</small>";
+  }
+  ["farN","farPhi","farT"].forEach(function(id){ $(id).addEventListener("input", updateFaraday); });
+
+  /* ---------- 8. Generator ---------- */
+  function updateGenControls(){
+    state.genSpeed = parseFloat($("genSpeed").value);
+    $("genSpeedOut").textContent = speedLabel(state.genSpeed);
+    if (reduced) drawGen(0);
+  }
+  $("genSpeed").addEventListener("input", updateGenControls);
+
+  function drawGen(dt){
+    var cv = $("genCanvas"); if (!cv) return;
+    var ctx = cv.getContext("2d");
+    var W=cv.width, H=cv.height;
+    var ink=cssVar("--ink"), muted=cssVar("--muted"), line=cssVar("--line"),
+        amber=cssVar("--amber"), red=cssVar("--red"), blue=cssVar("--blue");
+    ctx.clearRect(0,0,W,H);
+    state.genTheta += dt * state.genSpeed * 2.4;
+    var th = state.genTheta;
+    var cx=285, cy=185;
+
+    // poles
+    ctx.fillStyle=red; roundRect(ctx, 70, 95, 74, 180, 12); ctx.fill();
+    ctx.fillStyle=blue; roundRect(ctx, 426, 95, 74, 180, 12); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.font="800 46px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("N", 107, 198); ctx.fillText("S", 463, 198);
+
+    // field lines
+    ctx.strokeStyle=line; ctx.lineWidth=2;
+    for (var fy=120; fy<=250; fy+=32){
+      ctx.beginPath(); ctx.moveTo(150,fy); ctx.lineTo(420,fy); ctx.stroke();
+      ctx.fillStyle=muted;
+      ctx.beginPath();
+      ctx.moveTo(300,fy); ctx.lineTo(288,fy-5); ctx.lineTo(288,fy+5); ctx.closePath(); ctx.fill();
+    }
+
+    // axle
+    ctx.strokeStyle=muted; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(cx,55); ctx.lineTo(cx,315); ctx.stroke();
+
+    // rotating coil (projected)
+    var halfW = 105*Math.cos(th), halfH=88;
+    ctx.lineWidth=6; ctx.lineJoin="round";
+    ctx.strokeStyle=amber;
+    ctx.beginPath();
+    ctx.moveTo(cx-halfW, cy-halfH); ctx.lineTo(cx+halfW, cy-halfH);
+    ctx.lineTo(cx+halfW, cy+halfH); ctx.lineTo(cx-halfW, cy+halfH);
+    ctx.closePath(); ctx.stroke();
+    // coil side markers
+    ctx.fillStyle=red;
+    ctx.beginPath(); ctx.arc(cx+halfW, cy, 9, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle=blue;
+    ctx.beginPath(); ctx.arc(cx-halfW, cy, 9, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle=ink; ctx.font="700 27px sans-serif"; ctx.textAlign="center";
+    ctx.fillText(state.genSpeed===0 ? "멈춰 있으면 자속이 안 변해요" : "코일이 돌며 자속이 변해요", cx, 348);
+
+    // output waveform panel
+    var px0=570, px1=910, pcy=185;
+    ctx.strokeStyle=line; ctx.lineWidth=1;
+    for (var gx=px0; gx<=px1; gx+=42.5){ ctx.beginPath(); ctx.moveTo(gx,70); ctx.lineTo(gx,300); ctx.stroke(); }
+    ctx.strokeStyle=muted; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(px0,pcy); ctx.lineTo(px1,pcy); ctx.stroke();
+    var amp = Math.min(1, state.genSpeed*0.55) * 95;
+    ctx.strokeStyle=amber; ctx.lineWidth=4.5; ctx.beginPath();
+    for (var x=px0;x<=px1;x+=3){
+      var t=(x-px0)/(px1-px0)*Math.PI*4;
+      var y=pcy - Math.sin(t - th*2)*amp;
+      if (x===px0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.fillStyle=ink; ctx.font="700 27px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("나오는 전기 (교류)", (px0+px1)/2, 348);
+    ctx.fillStyle=muted; ctx.font="600 23px sans-serif";
+    ctx.fillText("빨리 돌수록 전압↑ · 주파수↑", (px0+px1)/2, 52);
+  }
+
+  /* ---------- 9. Quiz ---------- */
+  var quizData = [
+    { q:"1. 220V 콘센트에 저항 22Ω인 히터를 꽂으면 전류는?",
+      opts:["0.1A","10A","242A"], ans:1,
+      why:"I = V ÷ R = 220 ÷ 22 = 10A예요. 전력은 220 × 10 = 2,200W예요." },
+    { q:"2. 전류가 2배로 늘면, 저항에서 나는 열은 몇 배가 될까요?",
+      opts:["2배","4배","그대로"], ans:1,
+      why:"줄의 법칙 Q = I²Rt — 전류가 제곱으로 들어가서 2² = 4배가 돼요." },
+    { q:"3. 센 자석을 코일 안에 넣고 가만히 두면, 생기는 전압은?",
+      opts:["자석이 세니까 큰 전압","0V — 자속이 변하지 않아서","조금씩 계속 생겨요"], ans:1,
+      why:"패러데이 법칙 ε = NΔΦ/Δt. 자속 변화 ΔΦ가 0이면 전압도 0이에요. 움직여야 생겨요." },
+    { q:"4. 집 콘센트 교류 220V(실효값)의 실제 최대 전압은 약 얼마일까요?",
+      opts:["220V","약 311V","약 156V"], ans:1,
+      why:"최대값 = 실효값 × √2 ≈ 220 × 1.414 ≈ 311V예요. 220V는 같은 열을 내는 직류로 환산한 값이에요." },
+    { q:"5. 코일 200바퀴, 자속이 0.03Wb 변하는 데 0.1초 걸리면 생기는 전압은?",
+      opts:["6V","60V","600V"], ans:1,
+      why:"ε = N × ΔΦ/Δt = 200 × (0.03 ÷ 0.1) = 200 × 0.3 = 60V예요." },
+    { q:"6. 자석을 코일에 가까이 가져갈 때, 생긴 전류가 만드는 자기장은?",
+      opts:["자석을 더 끌어당기는 방향","자석을 밀어내는 방향","아무 방향이나 상관없어요"], ans:1,
+      why:"렌츠의 법칙 — 전류는 자속 변화를 방해해요. 자속이 늘어나니, 밀어내서 줄이려는 방향으로 흘러요." },
+    { q:"7. 100W 전구가 220V에서 쓸 때, 전류는 몇 A일까요?",
+      opts:["2.2A","약 0.45A","220A"], ans:1,
+      why:"전류는 전력 ÷ 전압 = 100 ÷ 220 ≈ 0.45A예요. 2.2A는 220 ÷ 100으로 뒤집은 값이고, 검산하면 220 × 2.2 = 484W가 돼서 100W와 안 맞아요." },
+    { q:"8. 220V에서 1,500W 헤어드라이어를 쓸 때, 전류는 몇 A일까요?",
+      opts:["6.18A","약 6.81A","약 0.15A"], ans:1,
+      why:"1,500 ÷ 220 ≈ 6.81A예요. 어림하면 220 × 7 = 1,540이라 7보다 조금 작아야 해요. 6.18은 자릿수가 뒤바뀐 값이에요." },
+    { q:"9. 60W 전구를 5시간 쓰면 전력량은 몇 kWh일까요?",
+      opts:["1,500kWh","300kWh","0.3kWh"], ans:2,
+      why:"60 × 5 = 300Wh이고, kWh로 바꾸려면 1,000으로 나눠서 0.3kWh예요. 시간은 한 번만 곱해요." },
+    { q:"10. 220V, 10A가 흐르는 에어컨을 2시간 쓰면 전력량은 몇 kWh일까요?",
+      opts:["4.4kWh","440kWh","2.2kWh"], ans:0,
+      why:"전력부터 구해요: 220 × 10 = 2,200W = 2.2kW. 여기에 2시간을 곱하면 4.4kWh예요. 2.2kWh는 1시간치예요." },
+    { q:"11. 10W 전구를 1시간 쓰면 전력량은 몇 kWh일까요?",
+      opts:["10kWh","1kWh","0.01kWh"], ans:2,
+      why:"10W를 먼저 kW로 바꾸면 10 ÷ 1,000 = 0.01kW예요. 여기에 1시간을 곱하면 0.01kWh예요. 시간으로 먼저 곱해도 10Wh ÷ 1,000 = 0.01kWh로 같아요." },
+    { q:"12. 10W를 1시간 쓴 양을 줄(J)로 나타내면? 그리고 kWh 공식에 3,600을 안 곱하는 이유는?",
+      opts:["36,000J — 1시간 안에 이미 3,600초가 들어 있어서","10J — 3,600은 전압 변환이라서","36,000kWh — 초로 세면 kWh가 커져서"], ans:0,
+      why:"초로 세면 10W × 3,600초 = 36,000J이에요. 시간으로 세면 10W × 1시간 = 10Wh이고, 1Wh = 3,600J이라 두 답은 같은 양이에요. kWh 공식에 3,600을 또 곱하면 3,600초를 두 번 세는 거예요." }
+  ];
+  var answered = 0, correct = 0;
+  var quizEl = $("quiz");
+  quizData.forEach(function(item, qi){
+    var box = document.createElement("div");
+    box.className = "quiz-q";
+    var h = document.createElement("h3");
+    h.textContent = item.q;
+    box.appendChild(h);
+    var opts = document.createElement("div");
+    opts.className = "quiz-opts";
+    var fb = document.createElement("p");
+    fb.className = "quiz-fb";
+    item.opts.forEach(function(text, oi){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = text;
+      b.addEventListener("click", function(){
+        if (box.getAttribute("data-done")) return;
+        box.setAttribute("data-done","1");
+        answered++;
+        var buttons = opts.querySelectorAll("button");
+        buttons[item.ans].classList.add("right");
+        if (oi === item.ans){ correct++; fb.innerHTML = "<strong>정답이에요.</strong> " + item.why; }
+        else { b.classList.add("wrong"); fb.innerHTML = "<strong>아쉬워요.</strong> " + item.why; }
+        fb.classList.add("show");
+        if (answered === quizData.length){
+          $("quizScore").textContent = "결과: " + quizData.length + "문제 중 " + correct + "문제 정답" +
+            (correct === quizData.length ? " — 전기 기초 뼈대는 다 잡았어요!" :
+             correct >= 7 ? " — 거의 다 왔어요. 틀린 문제 해설만 다시 보면 돼요." :
+             " — 위 섹션들을 한 번 더 천천히 읽고 다시 풀어 보세요.");
+        } else {
+          $("quizScore").textContent = answered + " / " + quizData.length + " 문제 풀었어요";
+        }
+      });
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);
+    box.appendChild(fb);
+    quizEl.appendChild(box);
+  });
+
+  /* ---------- init + animation loop ---------- */
+  updateOhm(); updatePower(); updateDeep(); updateJoule(); updateRMS();
+  updateMagnetControls(); updateFaraday(); updateGenControls();
+  drawOhm(0); drawAC(0); drawMagnet(0); drawGen(0);
+
+  if (!reduced){
+    var last = performance.now();
+    function frame(now){
+      var dt = Math.min(0.05, (now-last)/1000);
+      last = now;
+      function visible(id){
+        var el = $(id); if (!el) return false;
+        var r = el.getBoundingClientRect();
+        return r.bottom > 0 && r.top < window.innerHeight;
+      }
+      if (visible("ohmCanvas")) drawOhm(dt);
+      if (visible("acCanvas")) drawAC(dt);
+      if (visible("magnetCanvas")) drawMagnet(dt);
+      if (visible("genCanvas")) drawGen(dt);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
