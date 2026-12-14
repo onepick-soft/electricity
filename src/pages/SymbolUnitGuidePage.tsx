@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Flame,
   HelpCircle,
   Lightbulb,
   RotateCcw,
@@ -12,6 +13,7 @@ import {
   Tag,
   XCircle,
 } from 'lucide-react';
+import { MathFormula } from '../components/MathFormula';
 
 interface CoreElementRow {
   name: string;
@@ -26,69 +28,117 @@ interface CoreElementRow {
   accentText: string;
 }
 
-const CORE_FOUR_ELEMENTS: CoreElementRow[] = [
+const CORE_SIX_ELEMENTS: CoreElementRow[] = [
   {
-    name: '전압',
-    symbol: 'V (또는 E)',
-    symbolOrigin: 'Voltage(전압) / EMF(기전력)',
-    unit: 'V',
-    unitRead: '볼트',
-    unitOrigin: '전지를 만든 과학자 볼타(Volta)',
-    exampleSentence: 'V = 220V (전압은 220볼트)',
-    analogy: '높은 물탱크가 물을 밀어내는 수압',
-    accentBg: 'bg-amber-100',
-    accentText: 'text-amber-900',
+    name: '전하',
+    symbol: 'Q',
+    symbolOrigin: 'Quantity of charge (전기 알갱이 양)',
+    unit: 'C',
+    unitRead: '쿨롱',
+    unitOrigin: '전기력 법칙 과학자 쿨롱(Coulomb)',
+    exampleSentence: 'Q = 10C (전하량은 10쿨롱)',
+    analogy: '물 자체의 양 (전기 알갱이의 총량)',
+    accentBg: 'bg-indigo-100',
+    accentText: 'text-indigo-900',
   },
   {
     name: '전류',
     symbol: 'I',
-    symbolOrigin: 'Intensity(전류의 세기)',
+    symbolOrigin: 'Intensity (1초당 이동하는 전하의 양)',
     unit: 'A',
     unitRead: '암페어',
     unitOrigin: '전자기학 과학자 암페어(Ampere)',
     exampleSentence: 'I = 5A (전류는 5암페어)',
-    analogy: '호스 속을 실제로 지나가는 물의 양',
+    analogy: '1초당 호스를 흐르는 물의 양',
     accentBg: 'bg-sky-100',
     accentText: 'text-sky-900',
   },
   {
+    name: '전압',
+    symbol: 'V (또는 E)',
+    symbolOrigin: 'Voltage (1C 이동 시 하는 일의 양)',
+    unit: 'V',
+    unitRead: '볼트',
+    unitOrigin: '전지를 만든 과학자 볼타(Volta)',
+    exampleSentence: 'V = 220V (전압은 220볼트)',
+    analogy: '전기를 앞으로 미는 수압 (물탱크 높이)',
+    accentBg: 'bg-amber-100',
+    accentText: 'text-amber-900',
+  },
+  {
     name: '저항',
     symbol: 'R',
-    symbolOrigin: 'Resistance(방해하는 힘)',
+    symbolOrigin: 'Resistance (전류 흐름을 방해하는 성질)',
     unit: 'Ω',
     unitRead: '옴',
     unitOrigin: '옴의 법칙 과학자 옴(Ohm)',
     exampleSentence: 'R = 10Ω (저항은 10옴)',
-    analogy: '호스를 발로 밟아 좁아진 방해 구간',
+    analogy: '좁아진 파이프 (물 흐름 방해 구간)',
     accentBg: 'bg-rose-100',
     accentText: 'text-rose-900',
   },
   {
     name: '전력',
     symbol: 'P',
-    symbolOrigin: 'Power(일하는 힘)',
+    symbolOrigin: 'Power (1초 동안 사용하는 전기 에너지)',
     unit: 'W',
     unitRead: '와트',
     unitOrigin: '증기기관 과학자 와트(Watt)',
     exampleSentence: 'P = 1,500W (전력은 1,500와트)',
-    analogy: '물레방아가 돌아가는 최종 파워',
+    analogy: '순간 출력·속도 (물레방아 파워)',
     accentBg: 'bg-teal-100',
     accentText: 'text-teal-900',
+  },
+  {
+    name: '전력량',
+    symbol: 'W',
+    symbolOrigin: 'Work (일정 시간 사용한 전기의 총량)',
+    unit: 'J, Wh, kWh',
+    unitRead: '줄·와트시',
+    unitOrigin: '전력(W) × 시간(h) 누적 에너지',
+    exampleSentence: 'W = 1kWh (전기요금 기준)',
+    analogy: '누적 에너지 (한 달 쓴 물의 총량)',
+    accentBg: 'bg-violet-100',
+    accentText: 'text-violet-900',
+  },
+];
+
+const OVERLAP_TRAPS = [
+  {
+    letter: 'W',
+    asSymbol: '전력량 (일·에너지)',
+    symbolFormula: 'W = P × t',
+    asUnit: '와트 (전력의 단위)',
+    unitExample: '100 W',
+  },
+  {
+    letter: 'C',
+    asSymbol: '정전용량 (콘덴서)',
+    symbolFormula: 'Q = C × V',
+    asUnit: '쿨롱 (전하량의 단위)',
+    unitExample: '10 C',
+  },
+  {
+    letter: 'H',
+    asSymbol: '자계의 세기 (또는 열량)',
+    symbolFormula: 'H = NI / l',
+    asUnit: '헨리 (인덕턴스의 단위)',
+    unitExample: '5 H',
   },
 ];
 
 const BONUS_ELEMENTS = [
   {
-    name: '전하량',
-    symbol: 'Q',
-    unit: 'C (쿨롱)',
-    meaning: '전선 속을 지나간 전기 알갱이의 총량 (Q = I × t)',
+    name: '정전용량 (콘덴서)',
+    symbol: 'C',
+    unit: 'F (패럿)',
+    meaning: '전기를 저장하는 그릇의 크기 (Q = C × V)',
   },
   {
-    name: '전력량 (전기요금)',
-    symbol: 'W',
-    unit: 'Wh, kWh (와트시)',
-    meaning: '전력을 몇 시간 동안 썼는지 합친 총량 (W = P × t)',
+    name: '인덕턴스 (코일)',
+    symbol: 'L',
+    unit: 'H (헨리)',
+    meaning: '전류 변화를 방해하는 코일의 성질',
   },
   {
     name: '주파수',
@@ -177,7 +227,7 @@ export const SymbolUnitGuidePage: React.FC = () => {
           QUICK CHEAT SHEET · 자주 열어보는 필수 암기표
         </div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold leading-snug">
-          전기 기초 4대 요소: <span className="text-amber-300">기호 vs 단위</span> 총정리
+          전기 핵심 6대 물리량: <span className="text-amber-300">기호 vs 단위 · 열량 환산</span> 총정리
         </h1>
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
           공식을 볼 때 <strong>&ldquo;왜 전류는 I라고 쓰고 답에는 A를 붙이지?&rdquo;</strong>가 헷갈리는 이유는
@@ -222,7 +272,7 @@ export const SymbolUnitGuidePage: React.FC = () => {
               1
             </span>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
-              4대 요소 한눈에 비교표 (필수 암기)
+              전기 핵심 6대 물리량 한눈에 비교표 (필수 암기)
             </h2>
           </div>
           <span className="text-xs font-mono-tech text-slate-500">
@@ -234,7 +284,7 @@ export const SymbolUnitGuidePage: React.FC = () => {
           <table className="w-full text-left border-collapse min-w-170">
             <thead>
               <tr className="bg-[#0b192c] text-white text-xs sm:text-sm">
-                <th className="py-3.5 px-4 font-bold">요소</th>
+                <th className="py-3.5 px-4 font-bold">물리량</th>
                 <th className="py-3.5 px-4 font-bold text-amber-300">공식 기호 (이름표)</th>
                 <th className="py-3.5 px-4 font-bold text-teal-300">숫자 뒤 단위 (꼬리표)</th>
                 <th className="py-3.5 px-4 font-bold">실제 표기 예시</th>
@@ -242,7 +292,7 @@ export const SymbolUnitGuidePage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 text-xs sm:text-sm text-slate-700">
-              {CORE_FOUR_ELEMENTS.map((row) => (
+              {CORE_SIX_ELEMENTS.map((row) => (
                 <tr key={row.name} className="hover:bg-slate-50/80">
                   <td className="py-4 px-4">
                     <span
@@ -276,11 +326,122 @@ export const SymbolUnitGuidePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. 초보자가 가장 자주 헷갈리는 4가지 함정 */}
+      {/* 2. 전력량 · 열량 필수 공식과 단위 환산 고리 */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
           <span className="w-7 h-7 rounded-xl bg-[#0b192c] text-amber-400 font-mono-tech font-bold text-sm flex items-center justify-center">
             2
+          </span>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+            전력량 · 열량 필수 공식과 단위 환산 고리
+          </h2>
+        </div>
+
+        <div className="rounded-3xl bg-[#0b192c] text-white border border-slate-800 p-5 sm:p-6 space-y-5 shadow-lg">
+          {/* 단위 환산 고리 */}
+          <div className="rounded-2xl bg-white/5 border border-amber-400/35 p-4 sm:p-5 space-y-2.5 text-center">
+            <div className="text-xs font-mono-tech font-bold text-amber-300">
+              🔥 시험 초특급 빈출 · 전력량 ↔ 열량 단위 환산 고리
+            </div>
+            <div className="text-base sm:text-xl font-bold text-white overflow-x-auto py-1">
+              <MathFormula
+                latex="1\text{ kWh} = 1,000\text{ Wh} = 3,600,000\text{ J} = 860\text{ kcal}"
+                displayMode
+              />
+            </div>
+            <p className="text-xs text-slate-300">
+              ※ 기본 관계: <strong className="text-teal-300">1 W = 1 J/s</strong> ·{' '}
+              <strong className="text-teal-300">1 cal ≈ 4.186 J</strong> (반대로 1 J ≈ 0.24 cal) · 전력량 기본식:{' '}
+              <strong className="text-amber-300">W = P × t</strong>
+            </p>
+          </div>
+
+          {/* 열량(H) 계산 공식 2가지 */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-2xl bg-white/5 border border-white/15 p-4 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                <Flame className="w-4 h-4" />
+                <span>① kW · 시간(h) 기준 열량 [kcal]</span>
+              </div>
+              <div className="bg-black/30 rounded-xl px-3 py-2.5 text-center">
+                <MathFormula latex="H = 860 \times P\text{[kW]} \times t\text{[h]} \text{ [kcal]}" />
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                전력이 <strong>kW</strong>이고 시간이 <strong>시간(h)</strong>으로 주어지면 무조건 <strong>860</strong>을 곱해 <strong>kcal</strong>로 구합니다!
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white/5 border border-white/15 p-4 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-teal-300">
+                <Flame className="w-4 h-4" />
+                <span>② W · 초(s) 기준 열량 [cal]</span>
+              </div>
+              <div className="bg-black/30 rounded-xl px-3 py-2.5 text-center">
+                <MathFormula latex="H = 0.24 \times P\text{[W]} \times t\text{[s]} \text{ [cal]}" />
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                전력이 <strong>W</strong>이고 시간이 <strong>초(s)</strong>로 주어지면 <strong>0.24</strong>를 곱해 <strong>cal</strong>로 구합니다! (줄의 법칙)
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. 알파벳 겹침 3대 함정 구분 (W, C, H) */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <span className="w-7 h-7 rounded-xl bg-[#0b192c] text-amber-400 font-mono-tech font-bold text-sm flex items-center justify-center">
+            3
+          </span>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
+            알파벳 겹침 3대 함정 구분 (W · C · H)
+          </h2>
+        </div>
+        <p className="text-xs sm:text-sm text-slate-600">
+          같은 알파벳이라도 <strong>공식 자리에 있으면 물리량 기호</strong>, <strong>숫자 뒤에 붙으면 단위</strong>입니다!
+        </p>
+
+        <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[540px]">
+            <thead>
+              <tr className="bg-[#0b192c] text-white text-xs sm:text-sm">
+                <th className="py-3 px-4 font-bold w-24 text-center">알파벳</th>
+                <th className="py-3 px-4 font-bold text-amber-300">공식 자리 (물리량 기호)</th>
+                <th className="py-3 px-4 font-bold text-teal-300">숫자 뒤 (단위)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 text-xs sm:text-sm">
+              {OVERLAP_TRAPS.map((item) => (
+                <tr key={item.letter} className="hover:bg-amber-50/40">
+                  <td className="py-3.5 px-4 text-center">
+                    <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#0b192c] text-amber-300 font-mono-tech text-lg font-extrabold">
+                      {item.letter}
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <strong className="text-slate-900">{item.asSymbol}</strong>{' '}
+                    <code className="ml-1.5 px-2 py-0.5 rounded bg-amber-50 border border-amber-200 font-mono-tech text-xs font-bold text-amber-900">
+                      {item.symbolFormula}
+                    </code>
+                  </td>
+                  <td className="py-3.5 px-4">
+                    <strong className="text-teal-800">{item.asUnit}</strong>{' '}
+                    <code className="ml-1.5 px-2 py-0.5 rounded bg-teal-50 border border-teal-200 font-mono-tech text-xs font-bold text-teal-900">
+                      {item.unitExample}
+                    </code>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 4. 초보자가 가장 자주 헷갈리는 4가지 함정 */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <span className="w-7 h-7 rounded-xl bg-[#0b192c] text-amber-400 font-mono-tech font-bold text-sm flex items-center justify-center">
+            4
           </span>
           <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
             초보자가 100% 헷갈리는 4가지 함정
